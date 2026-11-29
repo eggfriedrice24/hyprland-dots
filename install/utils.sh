@@ -86,7 +86,7 @@ has_pkg() {
 }
 
 # has_exact_pkg PKG: PKG itself is installed. `pacman -Qq swww` also answers for awww, which
-# provides swww; a provider must not count as the package a migration removes.
+# provides swww; a provider must not count as the package a caller removes or replaces.
 has_exact_pkg() { [[ "$(pacman -Qq "$1" 2>/dev/null)" == "$1" ]]; }
 
 # has_cmd CMD [PKG]: CMD is on PATH, or a dry run plans PKG (default: CMD), which provides it
