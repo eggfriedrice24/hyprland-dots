@@ -30,13 +30,6 @@ hl.config({
 		kb_options = "grp:caps_toggle",
 		follow_mouse = 1,
 		sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
-		-- force_no_accel = true
-		-- kb_model = "cherryblue" -- XKB model
-		-- kb_variant = "dvorak" -- XKB variant
-		-- numlock_by_default = false
-		-- repeat_rate = 25
-		-- repeat_delay = 600
-		-- accel_profile = "flat" -- flat, adaptive
 		touchpad = {
 			natural_scroll = true,
 		},
@@ -58,8 +51,6 @@ hl.config({
 			inactive_border = "rgba(" .. efr.alpha.fg_gutter .. "33)",
 		},
 		layout = "dwindle",
-		-- no_focus_fallback = false
-		-- resize_on_border = false
 	},
 })
 
@@ -181,7 +172,7 @@ hl.animation({ leaf = "monitorAdded", enabled = true, speed = 4, bezier = "quart
 -- Layouts
 hl.config({
 	dwindle = {
-		preserve_split = true, -- you probably want this
+		preserve_split = true,
 	},
 })
 
