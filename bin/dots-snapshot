@@ -241,19 +241,10 @@ read_kv() {
 
 # layout_problem: why the running system has no snapshots; nothing when it has them
 layout_problem() {
-    local fstype opts
-    fstype="$(findmnt -no FSTYPE / 2>/dev/null || true)"
-    if [[ "$fstype" != btrfs ]]; then
-        echo "/ is ${fstype:-unknown}, not btrfs; snapshots need the layout bootstrap.sh builds"
-        return 0
-    fi
-    opts="$(findmnt -no OPTIONS "$SNAPSHOTS_DIR" 2>/dev/null || true)"
-    if [[ ",$opts," != *,subvol=@snapshots,* && ",$opts," != *,subvol=/@snapshots,* ]]; then
-        echo "$SNAPSHOTS_DIR is not the @snapshots subvolume; snapshots need the layout bootstrap.sh builds"
-        return 0
-    fi
-    if ! command -v snapper &>/dev/null; then
-        echo "snapper is not installed"
+    local problem
+    problem="$(snapshot_layout_problem "$SNAPSHOTS_DIR")"
+    if [[ -n "$problem" ]]; then
+        echo "$problem"
         return 0
     fi
     if [[ ! -e "/etc/snapper/configs/$SNAPPER_CONFIG" ]]; then

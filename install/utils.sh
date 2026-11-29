@@ -364,17 +364,30 @@ remove_etc_file() {
     fi
 }
 
-# has_snapshots: the btrfs layout bootstrap.sh builds (/ on btrfs, /.snapshots its own @snapshots
-# subvolume) with snapper installed. ext4 machines, this desktop among them, and btrfs layouts made
-# by hand answer no, so nothing creates snapper configs there.
-has_snapshots() {
-    local fstype opts
-    fstype="$(findmnt -no FSTYPE / 2>/dev/null)" || return 1
-    [[ "$fstype" == btrfs ]] || return 1
-    opts="$(findmnt -no OPTIONS /.snapshots 2>/dev/null)" || return 1
-    [[ ",$opts," == *,subvol=@snapshots,* || ",$opts," == *,subvol=/@snapshots,* ]] || return 1
-    command -v snapper &>/dev/null
+# snapshot_layout_problem [DIR]: why the running system lacks the btrfs layout bootstrap.sh builds
+# (/ on btrfs, DIR, default /.snapshots, its own @snapshots subvolume) or snapper; nothing when it
+# has them. bin/dots-snapshot adds its own snapper config check.
+snapshot_layout_problem() {
+    local dir="${1:-/.snapshots}" fstype opts
+    fstype="$(findmnt -no FSTYPE / 2>/dev/null || true)"
+    if [[ "$fstype" != btrfs ]]; then
+        echo "/ is ${fstype:-unknown}, not btrfs; snapshots need the layout bootstrap.sh builds"
+        return 0
+    fi
+    opts="$(findmnt -no OPTIONS "$dir" 2>/dev/null || true)"
+    if [[ ",$opts," != *,subvol=@snapshots,* && ",$opts," != *,subvol=/@snapshots,* ]]; then
+        echo "$dir is not the @snapshots subvolume; snapshots need the layout bootstrap.sh builds"
+        return 0
+    fi
+    if ! command -v snapper &>/dev/null; then
+        echo "snapper is not installed"
+    fi
+    return 0
 }
+
+# has_snapshots: that layout with snapper installed. ext4 machines, this desktop among them, and
+# btrfs layouts made by hand answer no, so nothing creates snapper configs there.
+has_snapshots() { [[ -z "$(snapshot_layout_problem)" ]]; }
 
 # ---------------------------------------------------------------- repositories and theme
 
