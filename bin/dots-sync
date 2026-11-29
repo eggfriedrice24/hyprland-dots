@@ -156,6 +156,13 @@ safe_rel() {
     [[ -n "$p" && "$p" != /* && "$p" != -* && "$p" != *[[:cntrl:]]* && "$p" != *//* && "$p" != */ ]] &&
         [[ "/$p/" != */../* && "/$p/" != */./* ]]
 }
+# home_rel VAR: strip the forms sync.conf takes (~/p/x, $HOME/p/x, trailing /) from the variable VAR
+home_rel() {
+    local -n rel_value="$1"
+    rel_value="${rel_value%/}"
+    rel_value="${rel_value#\~/}"
+    rel_value="${rel_value#"$HOME"/}"
+}
 CLAUDE_DIRS=() ROOTS=() KEEP=() EXCLUDE=() SKIP=() HOME_ITEMS=()
 while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
@@ -163,9 +170,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     read -r key value <<<"$line" || true
     [[ -z "$key" || "$key" == \#* ]] && continue
     [[ "$value" != *[[:space:]]\#* ]] || die "sync.conf: put comments on their own line: $line"
-    value="${value%/}"
-    value="${value#\~/}"
-    value="${value#"$HOME"/}"
+    home_rel value
     case "$key" in
         claude | root | skip | home) safe_rel "$value" || die "sync.conf: not a path under your home: $line" ;;
         keep | exclude) [[ -n "$value" && "$value" != */* && "$value" != *[[:cntrl:]]* ]] || die "sync.conf: a $key value is a bare name or glob: $line" ;;
@@ -183,9 +188,7 @@ done <"$CONF"
 # a path given on the command line, in the forms sync.conf takes (p/x, ~/p/x, $HOME/p/x, trailing /)
 cli_path() {
     local flag="$1" value="$2"
-    value="${value%/}"
-    value="${value#\~/}"
-    value="${value#"$HOME"/}"
+    home_rel value
     safe_rel "$value" || die "$flag: not a path under your home: $2"
     printf '%s' "$value"
 }
