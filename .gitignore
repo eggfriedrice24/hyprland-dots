@@ -1,6 +1,5 @@
 # Zsh
 zsh/.zcompdump*
-zsh/.zsh_history
 # machine-only PATH and environment, sourced by zsh/session.zsh
 zsh/local.zsh
 
@@ -18,9 +17,6 @@ nvim/plugin/
 
 # OpenCode
 opencode/google-workspace.env
-
-# Hypr
-hypr/hyprland.log
 
 audio-reference.md
 
