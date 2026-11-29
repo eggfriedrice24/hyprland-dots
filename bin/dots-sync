@@ -210,11 +210,14 @@ case "$ONLY" in
     home) CLAUDE_DIRS=() ROOTS=() ;;
 esac
 
-is_root() {
-    local r
-    for r in "${ROOTS[@]}"; do [[ "$1" == "$r" ]] && return 0; done
+# member NEEDLE ITEM...: NEEDLE is one of the ITEMs
+member() {
+    local needle="$1" item
+    shift
+    for item in "$@"; do [[ "$needle" == "$item" ]] && return 0; done
     return 1
 }
+is_root() { member "$1" "${ROOTS[@]}"; }
 # an entry of a root: its top level (depth 1) or, for repos found inside folders, up to MAX levels
 root_entry() {
     local p="$1" max="${2:-1}" r parts=()
@@ -226,11 +229,7 @@ root_entry() {
     done
     return 1
 }
-claude_dir() {
-    local d
-    for d in "${CLAUDE_DIRS[@]}"; do [[ "$1" == "$d" ]] && return 0; done
-    return 1
-}
+claude_dir() { member "$1" "${CLAUDE_DIRS[@]}"; }
 claude_item() {
     local p="$1" d rest
     safe_rel "$p" || return 1
@@ -249,12 +248,11 @@ claude_item() {
 # a loose home file from sync.conf's home lines, or a ~/.gitconfig* profile that a carried
 # ~/.gitconfig includes (includeIf per directory, include.path); nothing else, whatever a peer says
 home_item() {
-    local p="$1" h
+    local p="$1"
     safe_rel "$p" || return 1
-    for h in "${HOME_ITEMS[@]}"; do [[ "$p" == "$h" ]] && return 0; done
+    member "$p" "${HOME_ITEMS[@]}" && return 0
     [[ "$p" =~ ^\.gitconfig[-._A-Za-z0-9]+$ ]] || return 1
-    for h in "${HOME_ITEMS[@]}"; do [[ "$h" == .gitconfig ]] && return 0; done
-    return 1
+    member .gitconfig "${HOME_ITEMS[@]}"
 }
 
 # ---------------------------------------------------------------- the two sides
