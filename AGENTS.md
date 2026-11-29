@@ -265,7 +265,7 @@ All components use unified colors and typography:
 
 The `.gitignore` excludes:
 
-- Runtime files: `.zcompdump`, `nvim/.netrwhist`, `nvim/plugin/`
+- Runtime files: `.zcompdump`, `.zsh_history`, `nvim/.netrwhist`, `nvim/plugin/`
 - Logs and swap files
 - Machine-local files: `ghostty/local`, `zsh/local.zsh`, the GTK state files apps write into the linked config dirs
   (`gtk-3.0/bookmarks`, `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`), `opencode/google-workspace.env`
