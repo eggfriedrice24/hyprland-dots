@@ -281,6 +281,11 @@ start_log() {
     export LOG_FILE DOTS_NOTES_FILE
 }
 
+# not_pulled NAME: a warning when the repo_sync just run left NAME unpulled
+not_pulled() {
+    case "$REPO_SYNC_STATUS" in diverged | blocked | busy | detached | no-upstream | offline) WARNINGS+=("$1 not pulled: ${REPO_SYNC_DETAIL:-$REPO_SYNC_STATUS}") ;; esac
+}
+
 sync_repos() {
     if ((!DO_PULL)); then
         info "Skipping the repository sync (--no-pull)"
@@ -288,10 +293,10 @@ sync_repos() {
     fi
     repo_sync "$DOTFILES_DIR" dotfiles
     DOTS_STATUS="$REPO_SYNC_STATUS" DOTS_OLD="$REPO_SYNC_OLD" DOTS_NEW="$REPO_SYNC_NEW"
-    case "$DOTS_STATUS" in diverged | blocked | busy | detached | no-upstream | offline) WARNINGS+=("dotfiles not pulled: ${REPO_SYNC_DETAIL:-$DOTS_STATUS}") ;; esac
+    not_pulled dotfiles
     theme_ensure
     THEME_STATUS="$REPO_SYNC_STATUS" THEME_OLD="$REPO_SYNC_OLD" THEME_NEW="$REPO_SYNC_NEW"
-    case "$THEME_STATUS" in diverged | blocked | busy | detached | no-upstream | offline) WARNINGS+=("theme not pulled: ${REPO_SYNC_DETAIL:-$THEME_STATUS}") ;; esac
+    not_pulled theme
     return 0
 }
 
