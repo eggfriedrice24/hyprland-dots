@@ -8,18 +8,12 @@ return {
 	},
 
 	-- Auto-install Mason tools. Loaded at startup so its VimEnter check also
-	-- runs when nvim opens without a file; the commands serve headless runs
-	-- such as `nvim --headless +MasonToolsInstallSync +qa`.
+	-- runs when nvim opens without a file; the plugin defines the MasonTools*
+	-- commands headless runs use, such as
+	-- `nvim --headless +MasonToolsInstallSync +qa`.
 	{
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
 		lazy = false,
-		cmd = {
-			"MasonToolsInstall",
-			"MasonToolsInstallSync",
-			"MasonToolsUpdate",
-			"MasonToolsUpdateSync",
-			"MasonToolsClean",
-		},
 		dependencies = { "williamboman/mason.nvim" },
 		opts = {
 			ensure_installed = {
