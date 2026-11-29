@@ -118,8 +118,8 @@ end
 hl.bind("SUPER + SHIFT + Space", toggle_all(hl.dsp.window.float, "Float"))
 hl.bind("SUPER + SHIFT + P", toggle_all(hl.dsp.window.pseudo, "Pseudo"))
 
--- SUPER+Tab did three things in the old config: cycle focus, raise the window,
--- and (for grouped windows) switch the active group member
+-- SUPER+Tab cycles focus, raises the window and (for grouped windows) switches
+-- the active group member
 hl.bind("SUPER + Tab", function()
 	hl.dispatch(hl.dsp.window.cycle_next())
 	hl.dispatch(hl.dsp.window.bring_to_top())
@@ -158,7 +158,6 @@ hl.bind("SUPER + CTRL + up", hl.dsp.window.resize({ x = 0, y = -20, relative = t
 hl.bind("SUPER + CTRL + down", hl.dsp.window.resize({ x = 0, y = 20, relative = true }))
 
 -- Groups (tabbed)
--- old config bound "g" (togglegroup) and "G" (notify) separately - same key
 hl.bind("SUPER + G", function()
 	hl.dispatch(hl.dsp.group.toggle())
 	hl.exec_cmd(notifycmd .. " 'Toggled Group Mode'")
