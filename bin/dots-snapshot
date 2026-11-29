@@ -90,8 +90,8 @@ subvol_snapshot() {
 # grub-btrfs writes it (rootflags=subvol=@snapshots/N/snapshot, possibly quoted, possibly next to
 # other root flags); the last rootflags= wins, as in the kernel
 cmdline_snapshot() {
-    local file="${1:-$PROC_CMDLINE}" word flags="" opt
-    local -a words=() opts=()
+    local file="${1:-$PROC_CMDLINE}" word flags=""
+    local -a words=()
     [[ -r "$file" ]] || return 0
     read -ra words <"$file" || true
     for word in "${words[@]}"; do
@@ -99,8 +99,14 @@ cmdline_snapshot() {
             flags="${word#rootflags=}"
         fi
     done
-    flags="${flags//\"/}"
-    IFS=, read -ra opts <<<"$flags" || true
+    opts_snapshot "${flags//\"/}"
+}
+
+# opts_snapshot OPTS: the snapper number of every subvol= in a comma-separated option list
+opts_snapshot() {
+    local opt
+    local -a opts=()
+    IFS=, read -ra opts <<<"$1" || true
     for opt in "${opts[@]}"; do
         if [[ "$opt" == subvol=* ]]; then
             subvol_snapshot "${opt#subvol=}"
@@ -112,16 +118,9 @@ cmdline_snapshot() {
 # mounted_root_snapshot: the snapper number when / itself is mounted from a snapshot (a read-only
 # snapshot boot without the overlayfs hook)
 mounted_root_snapshot() {
-    local opts opt
-    local -a list=()
+    local opts
     opts="$(findmnt -no OPTIONS / 2>/dev/null)" || return 0
-    IFS=, read -ra list <<<"$opts" || true
-    for opt in "${list[@]}"; do
-        if [[ "$opt" == subvol=* ]]; then
-            subvol_snapshot "${opt#subvol=}"
-        fi
-    done
-    return 0
+    opts_snapshot "$opts"
 }
 
 # booted_snapshot: the number of the snapshot this system runs from, nothing on a normal boot
