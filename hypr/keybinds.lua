@@ -100,31 +100,23 @@ hl.bind("SUPER + S", hl.dsp.layout("togglesplit")) -- dwindle
 -- Workspace modes
 -- workspaceopt is gone in the Lua config manager - toggle every window on the
 -- active workspace instead
-hl.bind("SUPER + SHIFT + Space", function()
-	local ws = hl.get_active_workspace()
-	if ws == nil then
-		return
+local function toggle_all(dsp, label)
+	return function()
+		local ws = hl.get_active_workspace()
+		if ws == nil then
+			return
+		end
+		for _, w in ipairs(hl.get_workspace_windows(ws)) do
+			-- pcall in case a window expires mid-loop
+			pcall(function()
+				hl.dispatch(dsp({ window = w }))
+			end)
+		end
+		hl.exec_cmd(notifycmd .. " 'Toggled All " .. label .. " Mode'")
 	end
-	for _, w in ipairs(hl.get_workspace_windows(ws)) do
-		-- pcall in case a window expires mid-loop
-		pcall(function()
-			hl.dispatch(hl.dsp.window.float({ window = w }))
-		end)
-	end
-	hl.exec_cmd(notifycmd .. " 'Toggled All Float Mode'")
-end)
-hl.bind("SUPER + SHIFT + P", function()
-	local ws = hl.get_active_workspace()
-	if ws == nil then
-		return
-	end
-	for _, w in ipairs(hl.get_workspace_windows(ws)) do
-		pcall(function()
-			hl.dispatch(hl.dsp.window.pseudo({ window = w }))
-		end)
-	end
-	hl.exec_cmd(notifycmd .. " 'Toggled All Pseudo Mode'")
-end)
+end
+hl.bind("SUPER + SHIFT + Space", toggle_all(hl.dsp.window.float, "Float"))
+hl.bind("SUPER + SHIFT + P", toggle_all(hl.dsp.window.pseudo, "Pseudo"))
 
 -- SUPER+Tab did three things in the old config: cycle focus, raise the window,
 -- and (for grouped windows) switch the active group member
