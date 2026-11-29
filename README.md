@@ -159,13 +159,14 @@ What each profile carries today:
 - **desktop** - DP-1 at 2560x1440@240 and 10 bpc, the HP in landscape (SUPER+O flips it), Razer mouse sensitivity,
   `it87-dkms-git`, rtw89 and btusb module options, `video=DP-1:2560x1440@240` on the kernel command line (keep it in sync
   with the DP-1 rule), Bluetooth FastConnectable, the WiFi BSSID note
-- **laptop** - eDP-1 at scale 1 plus a rule for anything plugged in, `sof-firmware`, a key-only sshd drop-in, the idle
-  config in `machines/laptop/hypridle.conf` (dim at 2.5 min, lock at 5, display off at 5.5, suspend at 15 on battery
-  only), a key press wakes the display; with the lid closed it locks and turns the display off, and on AC keeps
-  running (logind ignores the lid there, so the laptop stays reachable over tailscale), on battery it suspends
+- **laptop** - eDP-1 at scale 1 plus a rule for anything plugged in, `sof-firmware`, `fwupd`, a key-only sshd
+  drop-in, the idle config in `machines/laptop/hypridle.conf` (dim at 2.5 min, lock at 5, display off at 5.5, suspend
+  at 15 on battery only), a key press wakes the display; with the lid closed it locks and turns the display off, and
+  on AC keeps running (logind ignores the lid there, so the laptop stays reachable over tailscale), on battery it
+  suspends
 - **thinkpad** - the laptop layer as it is
 - **framework** - eDP-1 at scale 1.6, XWayland zero scaling, tap to click, three-finger workspace swipe, touch mapped
-  to the panel, the lid turns the panel off on a dock, `intel-media-driver`, `libva-utils`, `fwupd`, `powertop`,
+  to the panel, the lid turns the panel off on a dock, `intel-media-driver`, `libva-utils`, `powertop`,
   `framework-system`, `power-profiles-daemon`; every value marked VERIFY is settled on the machine with
   `machines/framework/ARRIVAL.md`
 - **generic** - every output at its preferred mode
