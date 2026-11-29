@@ -348,37 +348,37 @@ require_available() {
     esac
 }
 
-cmd_pre() {
-    local desc="${1:-dots-snapshot pre}" commit out
-    QUIET_NA=1 require_available
-    commit="$(dotfiles_commit)"
-    out="$(snap create --type pre --print-number --cleanup-algorithm number \
-        --userdata "$(userdata important=yes dots=pre-update ${commit:+"commit=$commit"})" \
-        --description "$desc")" || die "snapper could not create the pre-update snapshot"
+# new_snapshot WHAT TYPE USERDATA DESCRIPTION [PRE]: create a snapshot and print its number
+new_snapshot() {
+    local what="$1" type="$2" userdata="$3" desc="$4" pre="${5:-}" out
+    out="$(snap create --type "$type" ${pre:+--pre-number "$pre"} --print-number --cleanup-algorithm number \
+        --userdata "$userdata" --description "$desc")" || die "snapper could not create $what"
     snapshot_number "$out" || exit 1
 }
 
+cmd_pre() {
+    local desc="${1:-dots-snapshot pre}" commit
+    QUIET_NA=1 require_available
+    commit="$(dotfiles_commit)"
+    new_snapshot "the pre-update snapshot" pre \
+        "$(userdata important=yes dots=pre-update ${commit:+"commit=$commit"})" "$desc"
+}
+
 cmd_post() {
-    local pre="${1:-}" desc="${2:-dots-snapshot post}" out
+    local pre="${1:-}" desc="${2:-dots-snapshot post}"
     [[ "$pre" =~ ^[0-9]+$ ]] || die "post needs the number pre printed"
     QUIET_NA=1 require_available
     if snapshot_info "$SNAPSHOTS_DIR/$pre/info.xml" && [[ "$SNAP_TYPE" != pre ]]; then
         die "Snapshot #$pre is a $SNAP_TYPE snapshot, not a pre snapshot"
     fi
-    out="$(snap create --type post --pre-number "$pre" --print-number --cleanup-algorithm number \
-        --userdata "important=yes,dots=post-update" --description "$desc")" ||
-        die "snapper could not create the post snapshot for #$pre"
-    snapshot_number "$out" || exit 1
+    new_snapshot "the post snapshot for #$pre" post "important=yes,dots=post-update" "$desc" "$pre"
 }
 
 cmd_create() {
-    local desc="${1:-dots-snapshot}" commit out
+    local desc="${1:-dots-snapshot}" commit
     require_available
     commit="$(dotfiles_commit)"
-    out="$(snap create --type single --print-number --cleanup-algorithm number \
-        --userdata "$(userdata important=yes dots=manual ${commit:+"commit=$commit"})" \
-        --description "$desc")" || die "snapper could not create the snapshot"
-    snapshot_number "$out" || exit 1
+    new_snapshot "the snapshot" single "$(userdata important=yes dots=manual ${commit:+"commit=$commit"})" "$desc"
 }
 
 # discard PRE: delete a pre-update snapshot and the post snapshots that point at it. Only ones this
