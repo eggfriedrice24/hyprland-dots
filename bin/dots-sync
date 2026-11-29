@@ -357,27 +357,24 @@ shopt -s nullglob dotglob
 rec() { printf '%s\0' "$@"; }
 bad() { [[ "$1" == *[[:cntrl:]]* ]]; }
 typ() {
-    if [[ -L "$1" ]]; then rec C "$1" L
-    elif [[ -d "$1" ]]; then rec C "$1" D
-    elif [[ -f "$1" ]]; then rec C "$1" F
+    if [[ -L "$2" ]]; then rec "$1" "$2" L
+    elif [[ -d "$2" ]]; then rec "$1" "$2" D
+    elif [[ -f "$2" ]]; then rec "$1" "$2" F
     fi
 }
 for d in "${CLAUDE_DIRS[@]}"; do
     [[ -d "$d" && ! -L "$d" ]] || continue
     rec CD "$d" "$([[ -f "$d/.credentials.json" ]] && echo login || echo nologin)"
-    for f in CLAUDE.md settings.json skills agents commands plugins; do typ "$d/$f"; done
+    for f in CLAUDE.md settings.json skills agents commands plugins; do typ C "$d/$f"; done
     if ((SESSIONS)); then
-        typ "$d/projects"
-        typ "$d/history.jsonl"
+        typ C "$d/projects"
+        typ C "$d/history.jsonl"
     else
-        for m in "$d"/projects/*/memory; do bad "$m" || typ "$m"; done
+        for m in "$d"/projects/*/memory; do bad "$m" || typ C "$m"; done
     fi
 done
 for h in "${HOME_ITEMS[@]}"; do
-    if [[ -L "$h" ]]; then rec H "$h" L
-    elif [[ -d "$h" ]]; then rec H "$h" D
-    elif [[ -f "$h" ]]; then rec H "$h" F
-    fi
+    typ H "$h"
     # a git config brings the profiles it includes; reading config runs nothing
     if [[ "$h" == .gitconfig && -f "$h" && ! -L "$h" ]]; then
         git config --file "$h" --get-regexp '^include(if\..*)?\.path$' 2>/dev/null </dev/null |
