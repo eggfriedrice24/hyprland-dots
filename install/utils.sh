@@ -105,15 +105,20 @@ parse_package_list() {
     sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' "$file"
 }
 
+# missing_packages PKG...: the ones not installed yet, one per line
+missing_packages() {
+    local pkg
+    for pkg in "$@"; do
+        has_pkg "$pkg" || printf '%s\n' "$pkg"
+    done
+}
+
 # Install the given official-repo packages that are not installed yet
 install_package_names() {
     local name="$1"
     shift
-    local -a to_install=()
-    local pkg
-    for pkg in "$@"; do
-        has_pkg "$pkg" || to_install+=("$pkg")
-    done
+    local -a to_install
+    mapfile -t to_install < <(missing_packages "$@")
 
     if (( ${#to_install[@]} == 0 )); then
         success "All ${name} packages already installed"
@@ -153,12 +158,10 @@ install_aur_packages() {
         return 1
     fi
 
-    local -a pkgs to_install=()
+    local -a pkgs to_install
     mapfile -t pkgs < <(parse_package_list "$file")
+    mapfile -t to_install < <(missing_packages "${pkgs[@]}")
     local pkg
-    for pkg in "${pkgs[@]}"; do
-        has_pkg "$pkg" || to_install+=("$pkg")
-    done
 
     if (( ${#to_install[@]} == 0 )); then
         success "All ${name} AUR packages already installed"
