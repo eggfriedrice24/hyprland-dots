@@ -364,6 +364,11 @@ snapshot_post() {
     return 0
 }
 
+# aur_reason FILE: why the AUR helper's request failed, from the end of its first error line
+aur_reason() {
+    sed -n 's/.*: \([^:]*\)$/\1/p' "$1" | head -n 1
+}
+
 upgrade_packages() {
     if ((!DO_PACKAGES)); then
         info "Skipping package upgrades (--no-packages)"
@@ -425,12 +430,12 @@ upgrade_packages() {
             if ! grep -q 'request failed' "$aur_err" || ((attempt == 3)); then
                 break
             fi
-            warn "The AUR did not answer ($(sed -n 's/.*: \([^:]*\)$/\1/p' "$aur_err" | head -n 1)); trying again in 10s"
+            warn "The AUR did not answer ($(aur_reason "$aur_err")); trying again in 10s"
             sleep 10
         done
         if [[ "$AUR_RESULT" != ok ]]; then
             if grep -q 'request failed' "$aur_err"; then
-                problem "AUR unreachable ($(sed -n 's/.*: \([^:]*\)$/\1/p' "$aur_err" | head -n 1)); rerun later: $(basename "$helper") -Sua"
+                problem "AUR unreachable ($(aur_reason "$aur_err")); rerun later: $(basename "$helper") -Sua"
             else
                 problem "AUR upgrade failed or was declined; rerun: $(basename "$helper") -Sua"
             fi
