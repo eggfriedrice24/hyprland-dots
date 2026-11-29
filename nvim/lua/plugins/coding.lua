@@ -7,10 +7,6 @@ return {
 			{
 				"<leader>cp",
 				function()
-					local ok, _ = pcall(require, "copilot")
-					if not ok then
-						vim.cmd("Copilot")
-					end
 					local suggestion = require("copilot.suggestion")
 					suggestion.toggle_auto_trigger()
 					local enabled = vim.b.copilot_suggestion_auto_trigger
