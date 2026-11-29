@@ -76,7 +76,6 @@ return {
 					stdin = true,
 				},
 				prettier = {
-					timeout_ms = 3000,
 					require_cwd = true,
 					condition = function(_, ctx)
 						return vim.fs.find({
