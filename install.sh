@@ -191,8 +191,7 @@ fi
 # --profile NAME pins NAME, so Hyprland (hypr/machine.lua) and later runs use it too; auto unpins
 current_pin=""
 if [[ -s "$PROFILE_PIN" ]]; then
-    IFS= read -r current_pin < "$PROFILE_PIN" || true
-    current_pin="${current_pin//[[:space:]]/}"
+    current_pin="$(first_line "$PROFILE_PIN")"
 fi
 if [[ "$PROFILE_FLAG" == "auto" ]]; then
     if [[ -e "$PROFILE_PIN" ]]; then

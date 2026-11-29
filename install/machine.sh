@@ -46,6 +46,13 @@ list_profiles() {
     done
 }
 
+# first_line FILE: FILE's first line with all whitespace removed (a profile name: the pin, extends)
+first_line() {
+    local line=""
+    IFS= read -r line < "$1" || true
+    printf '%s' "${line//[[:space:]]/}"
+}
+
 # profile_layers NAME: the profile and the ones it extends, one per line, base first
 profile_layers() {
     local name="$1" base depth=0
@@ -54,8 +61,7 @@ profile_layers() {
         layers=("$name" "${layers[@]}")
         base=""
         if [[ -r "$MACHINES_DIR/$name/extends" ]]; then
-            IFS= read -r base < "$MACHINES_DIR/$name/extends" || true
-            base="${base//[[:space:]]/}"
+            base="$(first_line "$MACHINES_DIR/$name/extends")"
         fi
         name="$base"
         depth=$((depth + 1))
@@ -72,8 +78,7 @@ detect_profile() {
         return 0
     fi
     if [[ "$forced" != auto && -s "$PROFILE_PIN" ]]; then
-        IFS= read -r name < "$PROFILE_PIN" || true
-        name="${name//[[:space:]]/}"
+        name="$(first_line "$PROFILE_PIN")"
         if [[ -n "$name" ]]; then
             echo "$name pinned"
             return 0
