@@ -52,16 +52,13 @@ add_known() {
     return 0
 }
 
-for list in "$DOTFILES_DIR"/install/packages/*.txt; do
+while IFS= read -r list; do
     mapfile -t names < <(parse_package_list "$list")
     add_known "${names[@]}"
-done
-for kind in packages.txt aur.txt keep.txt; do
-    while IFS= read -r list; do
-        mapfile -t names < <(parse_package_list "$list")
-        add_known "${names[@]}"
-    done < <(profile_files "$kind")
-done
+done < <(
+    printf '%s\n' "$DOTFILES_DIR"/install/packages/*.txt
+    for kind in packages.txt aur.txt keep.txt; do profile_files "$kind"; done
+)
 
 # bootstrap.sh's pacstrap line, so the base system (kernel, bootloader, filesystems) is never offered
 mapfile -t names < <(awk '/^pacstrap -K \/mnt/ { on = 1 } on { print } on && !/\\$/ { exit }' "$DOTFILES_DIR/bootstrap.sh" |
