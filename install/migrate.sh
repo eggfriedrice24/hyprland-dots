@@ -280,10 +280,6 @@ TEMPLATE
 
 # ---------------------------------------------------------------- helpers for migrations
 
-# has_exact_pkg PKG: PKG itself is installed. `pacman -Qq swww` also answers for awww, which
-# provides swww; a provider must not count as the package a migration removes.
-has_exact_pkg() { [[ "$(pacman -Qq "$1" 2>/dev/null)" == "$1" ]]; }
-
 # require_package PKG WHY: stop the migration, leaving it pending, until PKG is installed (stage 1
 # installs every listed package before the migrations run). A dry run only warns, because the
 # stage 1 of a real run would have installed it by then.

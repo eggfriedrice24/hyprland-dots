@@ -15,15 +15,10 @@ fi
 # Packages the lists replace through a conflict. `pacman -S --noconfirm` answers No to "Remove rust?",
 # so the install would fail halfway; stop before anything changes and print the command to run.
 # Exact names only: `pacman -Qq rust` also answers for rustup, which provides rust.
-installed_exact() {
-    local names
-    names="$(pacman -Qq "$1" 2>/dev/null)" || return 1
-    [[ $'\n'"$names"$'\n' == *$'\n'"$1"$'\n'* ]]
-}
 conflicting=()
 replacements=()
 for pair in rust:rustup jack2:pipewire-jack pulseaudio:pipewire-pulse; do
-    if installed_exact "${pair%%:*}"; then
+    if has_exact_pkg "${pair%%:*}"; then
         conflicting+=("${pair%%:*}")
         replacements+=("${pair##*:}")
     fi

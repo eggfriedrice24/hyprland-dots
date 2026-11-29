@@ -85,6 +85,10 @@ has_pkg() {
     [[ "${DRY_RUN:-0}" == "1" && -n "${PLANNED_PKGS[$1]:-}" ]]
 }
 
+# has_exact_pkg PKG: PKG itself is installed. `pacman -Qq swww` also answers for awww, which
+# provides swww; a provider must not count as the package a migration removes.
+has_exact_pkg() { [[ "$(pacman -Qq "$1" 2>/dev/null)" == "$1" ]]; }
+
 # has_cmd CMD [PKG]: CMD is on PATH, or a dry run plans PKG (default: CMD), which provides it
 has_cmd() {
     command -v "$1" &>/dev/null && return 0
@@ -313,7 +317,7 @@ remove_packages() {
     local pkg
     for pkg in "$@"; do
         # exact name only: pacman -Q also answers for a provider (frameit -> frameit-bin), which must stay
-        if [[ "$(pacman -Qq "$pkg" 2>/dev/null)" == "$pkg" ]]; then
+        if has_exact_pkg "$pkg"; then
             installed+=("$pkg")
         fi
     done
