@@ -1,17 +1,10 @@
-vim.opt.backup = false
-
 vim.opt.clipboard = "unnamedplus"
 
 vim.opt.fileencoding = "utf-8"
-vim.opt.encoding = "utf-8"
 
-vim.opt.cmdheight = 1
-vim.opt.hlsearch = true
 vim.opt.ignorecase = true
 vim.opt.mouse = ""
 vim.opt.showmode = false
-vim.opt.showtabline = 1
-vim.opt.smarttab = true
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.splitkeep = "cursor"
@@ -25,7 +18,6 @@ vim.opt.tabstop = 2
 vim.opt.cursorline = true
 vim.opt.number = true
 vim.opt.laststatus = 3
-vim.opt.showcmd = true
 vim.opt.relativenumber = true
 vim.opt.wrap = false -- display lines as one long line
 vim.opt.scrolloff = 10
