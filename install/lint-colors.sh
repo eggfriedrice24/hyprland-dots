@@ -22,10 +22,6 @@ PALETTE_JSON="$THEME_DIR/extras/palette/eggfriedrice.json"
 ALLOW=(
     # [palettes.eggfriedrice] block pasted from extras/starship (re-paste after make extras)
     "starship/starship.toml palette"
-    # literal fallback for when the theme repo is not cloned yet
-    "hypr/hyprland.lua palette"
-    # example value in a comment
-    "hypr/windowrule.lua palette"
     # Papirus's stock folder colours, the ones the script replaces
     "install/papirus-folders.sh any"
 )
