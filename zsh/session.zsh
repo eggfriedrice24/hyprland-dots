@@ -43,11 +43,18 @@ export BROWSER="zen-browser"
 export VISUAL="nvim"
 export EDITOR="nvim"
 
+# No telemetry: T3 Code's PostHog usage events and every OTLP export (T3 Code and any
+# other OpenTelemetry app). Hyprland inherits these, so launcher-started apps get them too.
+export T3CODE_TELEMETRY_ENABLED=false
+export T3CODE_OTEL_SDK_DISABLED=true
+export OTEL_SDK_DISABLED=true
+
 # Names .zprofile hands to systemd and D-Bus activation before it starts Hyprland
 session_env=(
   PATH
   XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_DIRS XDG_DATA_DIRS
   EDITOR VISUAL TERMINAL BROWSER
+  T3CODE_TELEMETRY_ENABLED T3CODE_OTEL_SDK_DISABLED OTEL_SDK_DISABLED
 )
 
 # Machine-only additions (project bin dirs and the like) go in zsh/local.zsh, which git
