@@ -155,11 +155,6 @@ return {
 							workspaceWord = true,
 							callSnippet = "Both",
 						},
-						misc = {
-							parameters = {
-								-- "--log-level=trace",
-							},
-						},
 						hint = {
 							enable = true,
 							setType = false,
@@ -199,11 +194,6 @@ return {
 						},
 						format = {
 							enable = false, -- Disable LSP formatting in favor of stylua
-							defaultConfig = {
-								indent_style = "space",
-								indent_size = "2",
-								continuation_indent_size = "2",
-							},
 						},
 					},
 				},
