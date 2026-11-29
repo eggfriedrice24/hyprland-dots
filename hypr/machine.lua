@@ -1,5 +1,5 @@
 -- Which machine is this? Returns the merged profile from machines/<name>/hypr.lua and the layers
--- it extends, with .name, .source, .dir and .layers added. Resolution mirrors install/machine.sh:
+-- it extends, with .name and .layers added. Resolution mirrors install/machine.sh:
 --   1. pin: ~/.config/dotfiles/profile (written by install.sh --profile <name>)
 --   2. DMI strings against machines/index
 --   3. a BAT* battery means "laptop", anything else is "generic"
@@ -64,7 +64,7 @@ local function resolve()
 	local config_home = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
 	local pin = first_line(config_home .. "/dotfiles/profile")
 	if pin then
-		return pin:gsub("%s", ""), "pinned"
+		return (pin:gsub("%s", ""))
 	end
 
 	-- both overridable for tests, like install/machine.sh
@@ -87,7 +87,7 @@ local function resolve()
 				end
 				if matched then
 					index:close()
-					return fields[1], "dmi"
+					return fields[1]
 				end
 			end
 		end
@@ -96,10 +96,10 @@ local function resolve()
 
 	for _, bat in ipairs({ "BAT0", "BAT1", "BAT2" }) do
 		if readable(ps .. "/" .. bat .. "/type") then
-			return "laptop", "battery"
+			return "laptop"
 		end
 	end
-	return "generic", "fallback"
+	return "generic"
 end
 
 local function exists(name)
@@ -118,16 +118,14 @@ local function layers_of(name)
 	return layers
 end
 
-local name, source = resolve()
+local name = resolve()
 if not exists(name) then
 	print("machine profile '" .. tostring(name) .. "' not found in " .. machines .. ", using generic")
-	name, source = "generic", "error"
+	name = "generic"
 end
 
 local profile = {
 	name = name,
-	source = source,
-	dir = machines .. "/" .. name,
 	layers = layers_of(name),
 	monitors = {},
 	configs = {},
