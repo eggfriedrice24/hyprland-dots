@@ -444,6 +444,7 @@ layouts.
 | **Apps** | |
 | SUPER+Return | Ghostty |
 | SUPER+T / SUPER+B | Zen / Helium |
+| SUPER+SHIFT+T | Little Zen from any app (Zen's own Alt+L only works inside Zen on Linux): starts Zen if needed, opens on the current workspace, floating and 1100x800 in the middle once a page loads |
 | SUPER+E | Thunar |
 | SUPER+D | launcher (rofi) |
 | SUPER+period | emoji picker, Enter copies |

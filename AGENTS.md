@@ -57,6 +57,9 @@ All major components use a source/import pattern to split configs into logical m
 - `env.lua` - Environment variables
 - `windowrule.lua` - Window and layer rules
 - `keybinds.lua` - Keyboard shortcuts
+- `littlezen.lua` - Little Zen on SUPER+SHIFT+T (keybinds.lua requires it): sends Zen its own Alt+L, as Linux has
+  no global shortcut, starting Zen first; a named rule puts it on the current workspace, and it is kept floating,
+  never maximized, 1100x800 in the middle once it shows a page
 - `eggfriedrice.lua` - symlink to the eggfriedrice.nvim Lua palette module (`extras/lua`); `require("eggfriedrice")` gives `.border`, `.alpha.<name>`, `.hex.<name>`
 - `machine.lua` - resolves the machine profile and loads `machines/<profile>/hypr.lua` through the tracked
   `hypr/machines -> ../machines` link; `hyprland.lua` applies its monitors first and its config and `setup()` last
