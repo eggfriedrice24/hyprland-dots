@@ -71,6 +71,7 @@ hl.window_rule({ match = { class = "^(steam_app_.*)$" }, fullscreen = true })
 hl.window_rule({ match = { class = "^(download)$" }, size = { 800, 600 } })
 hl.window_rule({ match = { title = "^(Open File)$" }, size = { 800, 600 } })
 hl.window_rule({ match = { title = "^(Save File)$" }, size = { 800, 600 } })
+-- Little Zen's rules and title hook live in littlezen.lua
 
 -- idleinhibit handled by hypridle (the Lua API has an idle_inhibit effect again if ever needed)
 -- hl.window_rule({ match = { class = "^(mpv)$" }, idle_inhibit = "focus" })
