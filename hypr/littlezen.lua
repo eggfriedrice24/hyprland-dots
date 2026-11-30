@@ -83,12 +83,21 @@ function M.open()
 		workspace = tostring(ws.id),
 	})
 
-	if find(false) == nil then
-		hl.exec_cmd("zen-browser")
+	local function send()
+		local main = find(false)
+		if main ~= nil then
+			hl.dispatch(
+				hl.dsp.send_shortcut({ mods = "ALT", key = "L", window = "address:" .. main.address })
+			)
+		end
+		return main
 	end
 
-	-- send Alt+L until it opens: Zen drops the first one now and then, and a browser just started maps
-	-- its window before it listens for keys
+	-- at once when Zen runs; then again until it opens, as Zen drops one now and then, and a browser
+	-- just started maps its window before it listens for keys
+	if send() == nil then
+		hl.exec_cmd("zen-browser")
+	end
 	if timer ~= nil then
 		timer:set_enabled(false)
 	end
@@ -101,12 +110,7 @@ function M.open()
 			timer:set_enabled(false)
 			return
 		end
-		local main = find(false)
-		if main ~= nil then
-			hl.dispatch(
-				hl.dsp.send_shortcut({ mods = "ALT", key = "L", window = "address:" .. main.address })
-			)
-		end
+		send()
 		if ticks >= 30 then
 			timer:set_enabled(false)
 		end
