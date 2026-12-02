@@ -24,8 +24,12 @@ pack.on({ "BufAdd" }, "oil.nvim", function(ev)
 	return vim.v.vim_did_enter == 1 and is_dir(ev.file)
 end)
 
--- the current file's directory (nil: oil's cwd), and the project root
+-- the current file's directory (nil: oil's cwd), and the project root. In an oil buffer (`nvim .`)
+-- the directory it shows: given nil there, oil opens its parent, as its "up" does
 local function here()
+	if vim.bo.filetype == "oil" then
+		return require("oil").get_current_dir()
+	end
 	local name = vim.api.nvim_buf_get_name(0)
 	return name ~= "" and vim.bo.buftype == "" and vim.fs.dirname(name) or nil
 end
