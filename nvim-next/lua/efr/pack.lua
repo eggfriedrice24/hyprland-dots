@@ -10,6 +10,7 @@ local M = {}
 ---@field lazy? boolean
 ---@field deps? string[] names that must load first
 ---@field setup? fun() runs once, right after the plugin loads
+---@field build? fun() runs after vim.pack updates the plugin
 
 local plugins = {} ---@type table<string, efr.Plugin>
 local paths = {} ---@type table<string, string>
@@ -67,6 +68,20 @@ function M.key(mode, lhs, name, action, opts)
 	end, opts)
 end
 
+--- Load the plugin the first time a buffer of one of these filetypes opens.
+---@param filetypes string[]
+---@param name string
+function M.ft(filetypes, name)
+	vim.api.nvim_create_autocmd("FileType", {
+		group = vim.api.nvim_create_augroup("efr.pack." .. name, { clear = true }),
+		pattern = filetypes,
+		once = true,
+		callback = function()
+			M.ensure(name)
+		end,
+	})
+end
+
 --- Register and install every plugin in one vim.pack.add call, then set up the eager ones.
 ---@param specs efr.Plugin[]
 function M.add(specs)
@@ -76,6 +91,18 @@ function M.add(specs)
 		plugins[spec.name] = spec
 		pack_specs[#pack_specs + 1] = { src = spec.src, name = spec.name, version = spec.version }
 	end
+
+	-- build steps run after vim.pack updates a plugin (it fires PackChanged), before the add below
+	vim.api.nvim_create_autocmd("PackChanged", {
+		group = vim.api.nvim_create_augroup("efr.pack", { clear = true }),
+		callback = function(ev)
+			local spec = plugins[ev.data.spec.name]
+			if spec and spec.build and ev.data.kind == "update" then
+				M.ensure(spec.name)
+				spec.build()
+			end
+		end,
+	})
 
 	-- a failed clone makes vim.pack.add raise; the rest of the config must still load
 	local ok, err = pcall(vim.pack.add, pack_specs, {
