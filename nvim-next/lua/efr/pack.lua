@@ -68,6 +68,22 @@ function M.key(mode, lhs, name, action, opts)
 	end, opts)
 end
 
+--- Stand-in user commands: the first use loads the plugin, which defines the real command, then
+--- runs it with the same range, bang and arguments.
+---@param commands string[]
+---@param name string
+function M.cmd(commands, name)
+	for _, command in ipairs(commands) do
+		vim.api.nvim_create_user_command(command, function(args)
+			pcall(vim.api.nvim_del_user_command, command)
+			if M.ensure(name) then
+				local range = args.range > 0 and ("%d,%d"):format(args.line1, args.line2) or ""
+				vim.cmd(range .. command .. (args.bang and "!" or "") .. " " .. args.args)
+			end
+		end, { nargs = "*", bang = true, range = true })
+	end
+end
+
 --- Load the plugin the first time a buffer of one of these filetypes opens.
 ---@param filetypes string[]
 ---@param name string
