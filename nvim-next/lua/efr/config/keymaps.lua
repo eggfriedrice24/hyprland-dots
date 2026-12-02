@@ -1,6 +1,9 @@
 local map = vim.keymap.set
 local silent = { silent = true }
 
+-- the leader alone does nothing (no cursor step to the right)
+map("n", "<Space>", "<Nop>", silent)
+
 -- windows
 map("n", "<m-h>", "<C-w>h", silent)
 map("n", "<m-j>", "<C-w>j", silent)
@@ -43,3 +46,11 @@ end, { desc = "Copy path:line (absolute)" })
 map("x", "<leader>cc", function()
 	require("efr.util.copy").codeblock()
 end, { desc = "Copy the selection as a code block" })
+
+-- buffers nobody is looking at
+map("n", "<leader>bh", function()
+	require("efr.util.buffers").close("hidden")
+end, { desc = "Close hidden buffers" })
+map("n", "<leader>bu", function()
+	require("efr.util.buffers").close("nameless")
+end, { desc = "Close nameless buffers" })
