@@ -6,6 +6,8 @@ info "=== Stage 3: Symlinks ==="
 declare -A symlinks=(
     ["hypr"]="$HOME/.config/hypr"
     ["nvim"]="$HOME/.config/nvim"
+    # the lazy.nvim config before the vim.pack rebuild, run with NVIM_APPNAME=nvim.old (alias nvo)
+    ["nvim.old"]="$HOME/.config/nvim.old"
     ["opencode"]="$HOME/.config/opencode"
     ["ghostty"]="$HOME/.config/ghostty"
     ["zsh"]="$HOME/.config/zsh"

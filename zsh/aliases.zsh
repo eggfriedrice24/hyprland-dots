@@ -38,8 +38,8 @@ alias gcm='git commit -m'
 
 # Editor
 alias v='nvim'
-# the new config while it is built beside the old one (nvim-next/)
-alias nn='NVIM_APPNAME=nvim-next nvim'
+# the lazy.nvim config from before the vim.pack rebuild (nvim.old/)
+alias nvo='NVIM_APPNAME=nvim.old nvim'
 
 # Claude Code account switching
 # claude / claudep -> personal account (~/.claude, current login)
