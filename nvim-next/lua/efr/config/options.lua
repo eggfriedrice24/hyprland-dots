@@ -28,6 +28,19 @@ opt.expandtab = true
 opt.shiftwidth = 2
 opt.tabstop = 2
 opt.undofile = true
+-- ZR (:restart) reads the files named on the command line, then its session reads them again
+-- (neovim#34204). A reload saved for undo skips the undo file, which would leave one bogus step
+-- in place of the history; reload plainly until the session is in
+if vim.v.startreason == "restart" then
+	local undoreload = opt.undoreload:get()
+	opt.undoreload = 0
+	vim.api.nvim_create_autocmd("SessionLoadPost", {
+		once = true,
+		callback = function()
+			opt.undoreload = undoreload
+		end,
+	})
+end
 opt.swapfile = false
 opt.updatetime = 100
 opt.iskeyword:append("-")
