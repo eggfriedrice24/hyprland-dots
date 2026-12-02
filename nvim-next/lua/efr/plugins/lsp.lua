@@ -12,6 +12,7 @@ local servers = {
 	"cssls",
 	"emmet_language_server",
 	"eslint",
+	"golangci_lint_ls",
 	"gopls",
 	"html",
 	"jsonls",

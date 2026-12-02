@@ -29,6 +29,7 @@ return {
 
 	-- linters
 	"golangci-lint",
+	"golangci-lint-langserver",
 	"markdownlint",
 	"selene",
 	"shellcheck",
