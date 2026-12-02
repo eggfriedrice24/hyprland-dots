@@ -2,12 +2,14 @@
 # Hand Neovim's dirs to the vim.pack config, keep the lazy.nvim one runnable as nvim.old
 #
 # On 2026-12-02 nvim-next/ became nvim/ and the lazy.nvim config moved to nvim.old/ (run it with
-# NVIM_APPNAME=nvim.old, alias nvo). The old config's plugins, lazy state and history move to its
-# own dirs; its parsers are copied, since the new config builds the same ones in the same place;
-# its Mason dir becomes a link to the new config's, one download for both, so no Mason package is
-# removed while nvim.old exists. Shada and undo files stay where they are. On the machine where
-# the new config was built beside the old one, its plugins, parsers, shada, undo files and plugin
-# data move from the nvim-next dirs into the nvim ones, and the nvim-next dirs and link go.
+# NVIM_APPNAME=nvim.old, alias nvo). The old config's plugins, parsers, lazy state and history move
+# to its own dirs; the new config builds its own parsers on its first start (from its own
+# nvim-treesitter, so parsers and queries match). Its Mason dir becomes a link to the new
+# config's, one download for both, so no Mason package is removed while nvim.old exists. Shada and
+# undo files stay where they are. On the machine where the new config was built beside the old
+# one, its plugins, parsers, shada, undo files and plugin data move from the nvim-next dirs into
+# the nvim ones, and the nvim-next dirs and link go. nvim-treesitter links each language's queries
+# with an absolute path into its plugin dir: every move of a parser set repoints those links.
 
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 state=${XDG_STATE_HOME:-$HOME/.local/state}
@@ -30,6 +32,17 @@ move() {
     run mv -- "$1" "$2"
 }
 
+# relink DIR FROM TO: the links in DIR whose target starts with FROM/ point under TO/ instead
+relink() {
+    local link target
+    for link in "$1"/*; do
+        [[ -L "$link" ]] || continue
+        target=$(readlink -- "$link")
+        [[ "$target" == "$2"/* ]] || continue
+        run ln -sfn -- "$3${target#"$2"}" "$link"
+    done
+}
+
 # the lazy.nvim config's own data, for nvim.old
 if [[ -d "$data/nvim/lazy" ]]; then
     move "$data/nvim/lazy" "$data/nvim.old/lazy"
@@ -37,12 +50,10 @@ if [[ -d "$data/nvim/lazy" ]]; then
     move "$data/nvim/telescope_history" "$data/nvim.old/telescope_history"
     move "$state/nvim/lazy" "$state/nvim.old/lazy"
     for dir in parser parser-info queries; do
-        if [[ -d "$data/nvim/site/$dir" && ! -e "$data/nvim.old/site/$dir" ]]; then
-            info "Copying $data/nvim/site/$dir -> $data/nvim.old/site/$dir"
-            run mkdir -p "$data/nvim.old/site"
-            run cp -a -- "$data/nvim/site/$dir" "$data/nvim.old/site/$dir"
-        fi
+        move "$data/nvim/site/$dir" "$data/nvim.old/site/$dir"
     done
+    info "Pointing nvim.old's query links at its nvim-treesitter"
+    relink "$data/nvim.old/site/queries" "$data/nvim/lazy" "$data/nvim.old/lazy"
     if [[ -d "$data/nvim/mason" && ! -e "$data/nvim.old/mason" && ! -L "$data/nvim.old/mason" ]]; then
         info "Linking $data/nvim.old/mason -> ../nvim/mason"
         run mkdir -p "$data/nvim.old"
@@ -54,14 +65,13 @@ fi
 
 # the new config's data from its nvim-next days (the desktop only)
 if [[ -d "$data/nvim-next" || -d "$state/nvim-next" ]]; then
-    # its parsers are the current build; the old ones were copied for nvim.old above
+    # its parsers match its nvim-treesitter; the old ones went to nvim.old above
     for dir in parser parser-info queries; do
-        if [[ -d "$data/nvim-next/site/$dir" ]]; then
-            remove_path "$data/nvim/site/$dir"
-            move "$data/nvim-next/site/$dir" "$data/nvim/site/$dir"
-        fi
+        move "$data/nvim-next/site/$dir" "$data/nvim/site/$dir"
     done
     move "$data/nvim-next/site/pack" "$data/nvim/site/pack"
+    info "Pointing the query links at the moved nvim-treesitter"
+    relink "$data/nvim/site/queries" "$data/nvim-next" "$data/nvim"
     move "$data/nvim-next/harpoon" "$data/nvim/harpoon"
     move "$data/nvim-next/snacks" "$data/nvim/snacks"
     # history and marks: the newer ones; undo files: both sets, the newer copy of a file wins
