@@ -70,11 +70,11 @@ else
 fi
 
 # Neovim, headless: plugins at their commits in the tracked nvim/nvim-pack-lock.json on every run
-# (a start installs the missing ones, install/nvim-sync.lua moves the rest to a pulled lockfile),
-# then the Mason tools in nvim/lua/efr/tools.lua when any is missing. Both end with a check that
+# (a start installs the missing ones, install/nvim-sync.lua moves the rest to a pulled lockfile and
+# builds the treesitter parsers in nvim/lua/efr/parsers.lua that are missing), then the Mason
+# tools in nvim/lua/efr/tools.lua when any is missing. Both end with a check that
 # exits 1 while something is missing, since a failed clone or download leaves nvim's own exit
 # status at 0. vim.pack rewrites the lockfile when a clone fails: the tracked one is put back.
-# Treesitter parsers build on the first real start.
 if has_cmd nvim neovim; then
     nvim_lock="$DOTFILES_DIR/nvim/nvim-pack-lock.json"
     if [[ "${DRY_RUN:-0}" == "1" ]]; then

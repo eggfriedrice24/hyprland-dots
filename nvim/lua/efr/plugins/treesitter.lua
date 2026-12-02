@@ -1,42 +1,7 @@
 local pack = require("efr.pack")
 
--- parsers for what is actually edited here; nvim-treesitter (main) builds them with the tree-sitter CLI
-local parsers = {
-	"astro",
-	"bash",
-	"css",
-	"diff",
-	"dockerfile",
-	"git_rebase",
-	"gitcommit",
-	"gitignore",
-	"go",
-	"gomod",
-	"gosum",
-	"html",
-	"hyprlang",
-	"javascript",
-	"jsdoc",
-	"json",
-	"lua",
-	"luadoc",
-	"markdown",
-	"markdown_inline",
-	"python",
-	"query",
-	"regex",
-	"rust",
-	"scss",
-	"sql",
-	"styled",
-	"toml",
-	"tsx",
-	"typescript",
-	"vim",
-	"vimdoc",
-	"yaml",
-	"zig",
-}
+-- the parsers to have (efr/parsers.lua); missing() lists those not built yet
+local parsers = require("efr.parsers")
 
 local function missing()
 	local dir = vim.fn.stdpath("data") .. "/site/parser/"
@@ -62,11 +27,15 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- a new machine (or a parser added to the list) builds what is missing once the UI is up
+-- a parser added to the list builds once the UI is up (a new machine builds them all in stage 9,
+-- install/nvim-sync.lua; a headless start leaves it to that)
 vim.api.nvim_create_autocmd("VimEnter", {
 	group = group,
 	once = true,
 	callback = function()
+		if #vim.api.nvim_list_uis() == 0 then
+			return
+		end
 		vim.schedule(function()
 			local todo = missing()
 			if #todo > 0 and pack.ensure("nvim-treesitter") then
