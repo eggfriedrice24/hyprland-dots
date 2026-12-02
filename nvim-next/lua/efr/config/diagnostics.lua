@@ -6,10 +6,11 @@ vim.diagnostic.config({
 	},
 	signs = {
 		text = {
-			[vim.diagnostic.severity.ERROR] = "",
-			[vim.diagnostic.severity.WARN] = "",
-			[vim.diagnostic.severity.HINT] = "",
-			[vim.diagnostic.severity.INFO] = "",
+			-- nerd-font icons as escapes: private-use characters get lost in copy and paste
+			[vim.diagnostic.severity.ERROR] = "\u{f057}",
+			[vim.diagnostic.severity.WARN] = "\u{f071}",
+			[vim.diagnostic.severity.HINT] = "\u{f0335}",
+			[vim.diagnostic.severity.INFO] = "\u{f05a}",
 		},
 	},
 	underline = true,
