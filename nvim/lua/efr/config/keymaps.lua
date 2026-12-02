@@ -8,8 +8,9 @@ end
 -- the leader alone does nothing (no cursor step to the right)
 map("n", "<Space>", "<Nop>", { silent = true })
 
-map("n", "<leader>?", function()
-	require("efr.util.cheatsheet").toggle()
+-- every key above and in the plugin files, searchable (loads the picker on first use)
+require("efr.pack").key("n", "<leader>?", "snacks.nvim", function()
+	require("efr.util.cheatsheet").open()
 end, opts("All keys"))
 
 -- windows
