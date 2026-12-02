@@ -86,7 +86,8 @@ end
 
 --- Load the plugin on the first of these events, then run the handlers the plugin just registered
 --- for that event (and only those), so it sees the moment that loaded it. Handlers are called one
---- by one: many plugins (blink.cmp among them) register theirs without a group.
+--- by one: many plugins (blink.cmp among them) register theirs without a group. Handlers that
+--- report no id (some Vimscript ones) cannot be told apart and are not replayed.
 ---@param events string[]
 ---@param name string
 function M.on(events, name)
@@ -98,7 +99,9 @@ function M.on(events, name)
 			pcall(vim.api.nvim_del_augroup_by_id, group)
 			local before = {}
 			for _, au in ipairs(vim.api.nvim_get_autocmds({ event = ev.event })) do
-				before[au.id] = true
+				if au.id then
+					before[au.id] = true
+				end
 			end
 			if not M.ensure(name) then
 				return
@@ -106,7 +109,7 @@ function M.on(events, name)
 			for _, au in ipairs(vim.api.nvim_get_autocmds({ event = ev.event })) do
 				local applies = au.buflocal and au.buffer == ev.buf
 					or not au.buflocal and (au.pattern == "*" or au.pattern == ev.match)
-				if not before[au.id] and applies then
+				if au.id and not before[au.id] and applies then
 					if au.callback then
 						au.callback({
 							id = au.id,
