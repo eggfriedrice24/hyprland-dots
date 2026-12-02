@@ -84,6 +84,48 @@ function M.cmd(commands, name)
 	end
 end
 
+--- Load the plugin on the first of these events, then run the handlers the plugin just registered
+--- for that event (and only those), so it sees the moment that loaded it. Handlers are called one
+--- by one: many plugins (blink.cmp among them) register theirs without a group.
+---@param events string[]
+---@param name string
+function M.on(events, name)
+	local group = vim.api.nvim_create_augroup("efr.pack." .. name, { clear = true })
+	vim.api.nvim_create_autocmd(events, {
+		group = group,
+		once = true,
+		callback = function(ev)
+			pcall(vim.api.nvim_del_augroup_by_id, group)
+			local before = {}
+			for _, au in ipairs(vim.api.nvim_get_autocmds({ event = ev.event })) do
+				before[au.id] = true
+			end
+			if not M.ensure(name) then
+				return
+			end
+			for _, au in ipairs(vim.api.nvim_get_autocmds({ event = ev.event })) do
+				local applies = au.buflocal and au.buffer == ev.buf
+					or not au.buflocal and (au.pattern == "*" or au.pattern == ev.match)
+				if not before[au.id] and applies then
+					if au.callback then
+						au.callback({
+							id = au.id,
+							event = ev.event,
+							group = au.group,
+							match = ev.match,
+							buf = ev.buf,
+							file = ev.file,
+							data = ev.data,
+						})
+					elseif au.command and au.command ~= "" then
+						vim.cmd(au.command)
+					end
+				end
+			end
+		end,
+	})
+end
+
 --- Load the plugin the first time a buffer of one of these filetypes opens.
 ---@param filetypes string[]
 ---@param name string
