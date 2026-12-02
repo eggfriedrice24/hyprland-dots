@@ -7,7 +7,7 @@ alias dbup="sudo systemctl start postgresql valkey"
 alias dbdown="sudo systemctl stop postgresql valkey"
 # up: dots-update (bin/, linked into ~/.local/bin by install stage 3); until that link exists,
 # the copy in the checkout this zsh config lives in
-if (( $+commands[dots-update] )); then
+if (($+commands[dots - update])); then
   alias up='dots-update'
 elif [[ -x ${ZDOTDIR:A:h}/bin/dots-update ]]; then
   alias up="${ZDOTDIR:A:h}/bin/dots-update"
@@ -44,8 +44,8 @@ alias nn='NVIM_APPNAME=nvim-next nvim'
 # Claude Code account switching
 # claude / claudep -> personal account (~/.claude, current login)
 # claudew          -> work account (~/.claude-work, separate login)
-claudep() { CLAUDE_CONFIG_DIR="$HOME/.claude" command claude "$@" }
-claudew() { CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@" }
+claudep() { CLAUDE_CONFIG_DIR="$HOME/.claude" command claude "$@"; }
+claudew() { CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@"; }
 
 # Socket Firewall (work projects) - w-suffixed so personal installs stay untouched
 if command -v sfw >/dev/null 2>&1; then

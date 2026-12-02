@@ -8,8 +8,8 @@ ZINIT_HOME="${ZINIT_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/zinit}"
 if [[ ! -f ${ZINIT_HOME}/zinit.git/zinit.zsh ]]; then
   print -P "%F{14}▓▒░ Installing Zinit...%f"
   command mkdir -p "${ZINIT_HOME}" && command chmod g-rwX "${ZINIT_HOME}"
-  command git clone https://github.com/zdharma-continuum/zinit.git "${ZINIT_HOME}/zinit.git" && \
-    print -P "%F{10}▓▒░ Zinit install successful.%f" || \
+  command git clone https://github.com/zdharma-continuum/zinit.git "${ZINIT_HOME}/zinit.git" &&
+    print -P "%F{10}▓▒░ Zinit install successful.%f" ||
     print -P "%F{9}▓▒░ Zinit clone failed.%f"
 fi
 

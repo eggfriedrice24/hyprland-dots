@@ -16,7 +16,7 @@ if command -v keychain >/dev/null; then
   _kc=(~/.keychain/*-sh(N[1]))
   [[ -n $_kc ]] && source $_kc >/dev/null
   ssh-add -l >/dev/null 2>&1 # 0 keys loaded, 1 agent empty, 2 no agent
-  if (( $? != 0 )); then
+  if (($? != 0)); then
     if [[ -t 0 && -t 1 ]]; then
       eval "$(keychain --eval --quiet efr)"
     else

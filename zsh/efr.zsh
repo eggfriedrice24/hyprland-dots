@@ -8,7 +8,7 @@
 # efr on PATH, so a fresh machine prints nothing. The daemon's hidden shells read this
 # file too; the plugin returns early there on its own.
 _efr_plugin="$HOME/p/eggfriedrice.code/shell/zsh/efr.plugin.zsh"
-if [[ -r $_efr_plugin ]] && (( $+commands[efr] )); then
+if [[ -r $_efr_plugin ]] && (($+commands[efr])); then
   source "$_efr_plugin"
 fi
 unset _efr_plugin
