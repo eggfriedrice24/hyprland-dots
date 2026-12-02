@@ -16,6 +16,10 @@ local function highlights()
 			EfrTab = "TabLine",
 			EfrTabSel = "TabLineSel",
 			EfrTabFill = "TabLineFill",
+			EfrKeysKey = "Special",
+			EfrKeysDesc = "NormalFloat",
+			EfrKeysHead = "Title",
+			EfrKeysMode = "Comment",
 		}) do
 			vim.api.nvim_set_hl(0, group, { link = link })
 		end
@@ -66,6 +70,11 @@ local function highlights()
 		EfrWinName = { fg = c.fg, bold = true },
 		EfrWinModified = { fg = c.yellow },
 		EfrWinNC = { fg = c.comment },
+		-- the cheatsheet (<leader>?): keys in the yolk, sections plain bold, modes dim
+		EfrKeysKey = { fg = c.yellow },
+		EfrKeysDesc = { fg = c.fg },
+		EfrKeysHead = { fg = c.fg, bold = true },
+		EfrKeysMode = { fg = c.fg_gutter_ui },
 	}
 	for group, spec in pairs(groups) do
 		vim.api.nvim_set_hl(0, group, spec)

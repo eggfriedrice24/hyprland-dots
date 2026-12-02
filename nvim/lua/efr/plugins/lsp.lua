@@ -104,37 +104,81 @@ local function float_on_jump(_, bufnr)
 	vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
 end
 
+-- keys for buffers with a server, set on LspAttach (vim.lsp.buf behind functions: naming it here
+-- would load vim.lsp at startup)
+local lsp_keys = {
+	{ "n", "gd", picker("lsp_definitions"), "Goto definition" },
+	{
+		"n",
+		"gD",
+		function()
+			vim.lsp.buf.declaration()
+		end,
+		"Goto declaration",
+	},
+	{ "n", "gi", picker("lsp_implementations"), "Goto implementation" },
+	{ "n", "gt", picker("lsp_type_definitions"), "Goto type definition" },
+	-- nowait: the built-in grn, gra, grr... would make gr wait for a second key
+	{ "n", "gr", picker("lsp_references"), "References", { nowait = true } },
+	{ "n", ";c", picker("lsp_incoming_calls"), "Incoming calls" },
+	{
+		"n",
+		"K",
+		function()
+			vim.lsp.buf.hover()
+		end,
+		"Hover",
+	},
+	{
+		{ "n", "v" },
+		"<leader>ca",
+		function()
+			vim.lsp.buf.code_action()
+		end,
+		"Code actions",
+	},
+	{
+		"n",
+		"<leader>rn",
+		function()
+			vim.lsp.buf.rename()
+		end,
+		"Rename symbol",
+	},
+	{ "n", "gl", vim.diagnostic.open_float, "Line diagnostics" },
+	{
+		"n",
+		"]d",
+		function()
+			vim.diagnostic.jump({ count = 1, on_jump = float_on_jump })
+		end,
+		"Next diagnostic",
+	},
+	{
+		"n",
+		"[d",
+		function()
+			vim.diagnostic.jump({ count = -1, on_jump = float_on_jump })
+		end,
+		"Previous diagnostic",
+	},
+	{ "n", "<leader>q", vim.diagnostic.setloclist, "Diagnostics to the location list" },
+	{ "n", "<leader>dw", picker("diagnostics"), "Workspace diagnostics" },
+	{ "n", "<leader>bd", picker("diagnostics_buffer"), "Buffer diagnostics" },
+}
+
+-- in the cheatsheet before any server attaches
+for _, key in ipairs(lsp_keys) do
+	require("efr.util.keys").note(key[1], key[2], key[4], "plugins/lsp")
+end
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = group,
 	callback = function(ev)
-		local function map(mode, lhs, rhs, desc, extra)
-			vim.keymap.set(
-				mode,
-				lhs,
-				rhs,
-				vim.tbl_extend("force", { buffer = ev.buf, silent = true, desc = desc }, extra or {})
-			)
+		for _, key in ipairs(lsp_keys) do
+			local opts = vim.tbl_extend("force", { buffer = ev.buf, silent = true, desc = key[4] }, key[5] or {})
+			vim.keymap.set(key[1], key[2], key[3], opts)
 		end
-		map("n", "gd", picker("lsp_definitions"), "Goto definition")
-		map("n", "gD", vim.lsp.buf.declaration, "Goto declaration")
-		map("n", "gi", picker("lsp_implementations"), "Goto implementation")
-		map("n", "gt", picker("lsp_type_definitions"), "Goto type definition")
-		-- nowait: the built-in grn, gra, grr... would make gr wait for a second key
-		map("n", "gr", picker("lsp_references"), "References", { nowait = true })
-		map("n", ";c", picker("lsp_incoming_calls"), "Incoming calls")
-		map("n", "K", vim.lsp.buf.hover, "Hover")
-		map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code actions")
-		map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-		map("n", "gl", vim.diagnostic.open_float, "Line diagnostics")
-		map("n", "]d", function()
-			vim.diagnostic.jump({ count = 1, on_jump = float_on_jump })
-		end, "Next diagnostic")
-		map("n", "[d", function()
-			vim.diagnostic.jump({ count = -1, on_jump = float_on_jump })
-		end, "Previous diagnostic")
-		map("n", "<leader>q", vim.diagnostic.setloclist, "Diagnostics to the location list")
-		map("n", "<leader>dw", picker("diagnostics"), "Workspace diagnostics")
-		map("n", "<leader>bd", picker("diagnostics_buffer"), "Buffer diagnostics")
 	end,
 })
 

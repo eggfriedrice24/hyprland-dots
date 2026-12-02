@@ -1,37 +1,45 @@
 local map = vim.keymap.set
-local silent = { silent = true }
+
+-- the description is what the cheatsheet (<leader>?) shows
+local function opts(desc)
+	return { silent = true, desc = desc }
+end
 
 -- the leader alone does nothing (no cursor step to the right)
-map("n", "<Space>", "<Nop>", silent)
+map("n", "<Space>", "<Nop>", { silent = true })
+
+map("n", "<leader>?", function()
+	require("efr.util.cheatsheet").toggle()
+end, opts("All keys"))
 
 -- windows
-map("n", "<m-h>", "<C-w>h", silent)
-map("n", "<m-j>", "<C-w>j", silent)
-map("n", "<m-k>", "<C-w>k", silent)
-map("n", "<m-l>", "<C-w>l", silent)
-map("n", "<m-tab>", "<C-^>", silent)
+map("n", "<m-h>", "<C-w>h", opts("Window left"))
+map("n", "<m-j>", "<C-w>j", opts("Window below"))
+map("n", "<m-k>", "<C-w>k", opts("Window above"))
+map("n", "<m-l>", "<C-w>l", opts("Window right"))
+map("n", "<m-tab>", "<C-^>", opts("Alternate file"))
 
 -- tabs
-map("n", "te", "<cmd>tabedit<cr>")
-map("n", "<Tab>", "<cmd>tabnext<cr>", silent)
-map("n", "<S-Tab>", "<cmd>tabprevious<cr>", silent)
+map("n", "te", "<cmd>tabedit<cr>", { desc = "New tab" })
+map("n", "<Tab>", "<cmd>tabnext<cr>", opts("Next tab"))
+map("n", "<S-Tab>", "<cmd>tabprevious<cr>", opts("Previous tab"))
 
 -- motion: line start/end, and j/k over wrapped lines
-map({ "n", "o", "x" }, "<s-h>", "^", silent)
-map({ "n", "o", "x" }, "<s-l>", "g_", silent)
-map({ "n", "x" }, "j", "gj", silent)
-map({ "n", "x" }, "k", "gk", silent)
+map({ "n", "o", "x" }, "<s-h>", "^", opts("Line start"))
+map({ "n", "o", "x" }, "<s-l>", "g_", opts("Line end"))
+map({ "n", "x" }, "j", "gj", opts("Down a screen line"))
+map({ "n", "x" }, "k", "gk", opts("Up a screen line"))
 
 -- editing: keep the selection on indent, keep the register when pasting over a selection
-map("v", "<", "<gv", silent)
-map("v", ">", ">gv", silent)
-map("x", "p", [["_dP]])
+map("v", "<", "<gv", opts("Indent left, keep the selection"))
+map("v", ">", ">gv", opts("Indent right, keep the selection"))
+map("x", "p", [["_dP]], { desc = "Paste over, keep the register" })
 
 map("n", "<leader>w", function()
 	vim.wo.wrap = not vim.wo.wrap
 end, { desc = "Toggle wrap" })
 
-map("t", "<C-;>", [[<C-\><C-n>]], silent)
+map("t", "<C-;>", [[<C-\><C-n>]], opts("Leave terminal mode"))
 
 -- reload the whole config in place (0.12's :restart)
 map("n", "ZR", "<cmd>restart<cr>", { desc = "Restart Neovim" })
