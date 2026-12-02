@@ -1,0 +1,18 @@
+root = true
+
+# shfmt reads the shell indent from here (conform runs it without -i)
+[*.{sh,bash}]
+indent_style = space
+indent_size = 4
+
+[{bin/*,install/**,hypr/scripts/*}]
+indent_style = space
+indent_size = 4
+
+[*.zsh]
+indent_style = space
+indent_size = 2
+
+[zsh/.z*]
+indent_style = space
+indent_size = 2
