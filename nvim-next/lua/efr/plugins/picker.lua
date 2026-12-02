@@ -13,6 +13,8 @@ pick("\\\\", "buffers", nil, "Buffers")
 pick(";;", "resume", nil, "Resume the last picker")
 pick(";e", "diagnostics", nil, "Diagnostics")
 pick(";s", "treesitter", nil, "Symbols (treesitter)")
+pick(";h", "git_diff", nil, "Changed hunks")
+pick(";g", "git_status", nil, "Changed files")
 pick("ht", "help", nil, "Help tags")
 pick("fP", "files", { cwd = vim.fn.stdpath("data") .. "/site/pack/core/opt" }, "Find plugin file")
 
