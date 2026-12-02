@@ -122,10 +122,10 @@ The stages in `install/stages/` run in order:
 8. **migrations** - the one-off changes in `install/migrations/` this machine has not run yet (see
    [Migrations](#migrations))
 9. **finalize** - the font picker's UI fonts from Google Fonts and FiraGO's repository (`font-picker --fetch`, optional,
-   needs the network), font cache, XDG user dirs, state dirs, Rust nightly, Node 22 via fnm, Neovim plugins and Mason
-   tools (headless, on a machine that has none yet), Claude Code, seeds `opencode/google-workspace.env` from its
-   example, Stremio flatpak, then a summary: failed optional steps, what needs a restart, relogin or reboot, the manual
-   steps and the profile's `notes`
+   needs the network), font cache, XDG user dirs, state dirs, Rust nightly, Node 22 via fnm, Neovim plugins (every run,
+   at the tracked `nvim-pack-lock.json`) and Mason tools (when any is missing), both headless, Claude Code, seeds
+   `opencode/google-workspace.env` from its example, Stremio flatpak, then a summary: failed optional steps, what needs
+   a restart, relogin or reboot, the manual steps and the profile's `notes`
 
 Optional steps (AUR builds, the font fetch, rustup, fnm, Neovim, Claude Code, flatpak, gsettings) do not stop the run;
 they are listed at the end. The script is idempotent: rerun it after pulling to converge a machine, or let `dots-update`
@@ -378,13 +378,14 @@ config at all.
 7. Check the result: `~/dotfiles/install.sh --print-profile` says `thinkpad dmi` (or `laptop battery` until the index
    has its strings) and `~/dotfiles/install/migrate.sh --status` shows nothing `pending`.
 8. Reboot when the report asks for it (a kernel upgrade always does), otherwise log out; then log in on TTY1.
-9. In Neovim: `:Lazy restore` (plugins at the tracked `lazy-lock.json`), `:MasonUninstall rustfmt` if Mason still has it
-   (rustup provides it), `:Lazy clean`.
+9. Neovim needs nothing by hand: the migration moves the lazy.nvim config's data to `nvim.old` (still runnable with
+   `nvo`) and stage 9 installs the new config's plugins and Mason tools.
 
 The migrations an old machine picks up remove catppuccin-gtk-theme-mocha, kitty and its config, and qt5ct, and swap swww
 for awww, rofi-wayland for rofi, t3code-bin for t3code-nightly-bin, and the AUR fnm-bin and pnpm-bin for the repository
 packages, and stop postgresql and valkey from starting at boot (`dbup` / `dbdown` start and stop them; a server already
-running keeps running until `dbdown` or a reboot); `install/migrate.sh --status` lists them. Without `dots-update` (to
+running keeps running until `dbdown` or a reboot), and hand Neovim's dirs to the vim.pack config;
+`install/migrate.sh --status` lists them. Without `dots-update` (to
 see each step on its own): `git -C ~/p/eggfriedrice.nvim pull --ff-only`, then `./install.sh --dry-run` and
 `./install.sh` in `~/dotfiles`.
 
@@ -414,8 +415,8 @@ Things that hold secrets or hardware state and are set up by hand:
   `systemctl --user enable --now efrd` and `efr login openai`. Its config `~/.config/efr/config.toml` is not tracked;
   `palette` under `[render]`, set to the absolute path of `~/p/eggfriedrice.nvim/extras/efr/eggfriedrice.toml`, themes
   it
-- **Neovim**: stage 9 installs the plugins and Mason tools headless on a new machine; if it reported a failure, start
-  `nvim` and run `:Lazy restore`, then `:MasonToolsInstallSync`
+- **Neovim**: stage 9 installs the plugins and Mason tools headless; if it reported a failure, start `nvim` (missing
+  plugins and tools install on start) or run `:lua vim.pack.update(nil, { target = "lockfile" })`
 - **Ghostty per machine**: optional untracked `ghostty/local` (for example a laptop font size)
 - **Machine-only shell paths**: optional untracked `zsh/local.zsh`, sourced by `zsh/session.zsh`
 
@@ -522,7 +523,8 @@ dotfiles/
 ├── hypr/                # Hyprland (Lua), machine.lua, hyprlock, hypridle, scripts/
 ├── waybar/              # status bar
 ├── ghostty/             # terminal
-├── nvim/                # Neovim
+├── nvim/                # Neovim (vim.pack, plugins pinned in nvim-pack-lock.json)
+├── nvim.old/            # the lazy.nvim config before the rebuild, run with nvo
 ├── zsh/                 # shell modules, .zshenv sets ZDOTDIR, .zprofile starts Hyprland on TTY1
 ├── starship/            # prompt
 ├── gtk-3.0/ gtk-4.0/    # GTK colours and Thunar

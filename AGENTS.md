@@ -39,8 +39,9 @@ ssh agent is keychain (`zsh/env.zsh`): the first terminal after a boot asks for 
 **Bootstrap Process:**
 
 - Zsh auto-installs Zinit plugin manager on first run (stage 4 runs that first shell)
-- Neovim auto-installs Lazy.nvim on first run; stage 9 restores the plugins from `lazy-lock.json` and installs the Mason
-  tools headless on a machine that has none
+- Neovim installs its plugins through the built-in `vim.pack` at their commits in `nvim/nvim-pack-lock.json`; stage 9
+  runs it headless on every install (`install/nvim-sync.lua` also moves installed plugins to a pulled lockfile) and
+  installs the Mason tools in `nvim/lua/efr/tools.lua` when any is missing
 - Both use lazy-loading for optimal performance
 
 ## Key Architectural Patterns
@@ -78,12 +79,20 @@ theme.zsh → env.zsh → aliases.zsh → options.zsh → efr.zsh → plugins.zs
 `env.zsh` sources `session.zsh` first, the same file `.zprofile` reads before Hyprland starts; machine-only paths go in
 the untracked `zsh/local.zsh`, which `session.zsh` sources. `options.zsh` selects the emacs keymap.
 
-**Neovim** - `init.lua` imports from `lua/config/`, Lazy.nvim auto-imports from `lua/plugins/`:
+**Neovim** - Neovim 0.12, `vim.pack` and no plugin manager. `init.lua` requires the `lua/efr/config/` modules, the
+theme, then `lua/efr/plugins/`:
 
-- `lua/config/` - Core configuration (options, keymaps, lazy setup)
-- `lua/plugins/` - Plugin specs organized by category (lsp.lua, coding.lua, editor.lua, formatting.lua, lualine.lua,
-  treesitter.lua, ui.lua, colorscheme.lua)
-- `after/plugin/` - `lsp.lua` (diagnostics display) and `theme-dev.lua` (`:ThemeReload` for the local theme build)
+- `lua/efr/config/` - options, keymaps, autocmds, diagnostics, ui (ui2), look (statusline, winbar and tabline wiring,
+  their `Efr*` colours from palette roles, `:ThemeReload`)
+- `lua/efr/pack.lua` - the loader: one `vim.pack.add` for every plugin; lazy ones load through `ensure()` from a key,
+  command, event or filetype (`pack.key`, `pack.cmd`, `pack.on`, `pack.ft`); `build` runs after an update
+- `lua/efr/plugins/` - one file per group (picker, treesitter, lsp, completion, format, lint, git, oil, harpoon,
+  cmdline, colors), keys beside their plugin; `init.lua` lists the groups
+- `lua/efr/util/` - statusline, winbar, tabline, buffers, copy, git; `lua/efr/tools.lua` the Mason list;
+  `lua/efr/theme.lua` puts the local eggfriedrice checkout on the runtimepath
+- `after/lsp/<server>.lua` - one file per server's settings
+- `nvim.old/` - the lazy.nvim config from before the rebuild (Dec 2026), run with `nvo` (`NVIM_APPNAME=nvim.old`); its
+  plugins live in `~/.local/share/nvim.old`, its Mason dir is a link to the new config's
 
 ### XDG Base Directory Compliance
 
@@ -112,27 +121,27 @@ Key plugins:
 - Quality of Life: zsh-autopair, zsh-you-should-use
 - CLI tools (fzf, eza, bat, starship) come from `install/packages`, not zinit
 
-### Neovim - Lazy.nvim Plugin Manager
+### Neovim - vim.pack
 
-- Location: `~/.local/share/nvim/lazy/`
-- Configuration: `nvim/lua/config/lazy.lua`
-- plugins pinned in `lazy-lock.json` (tracked; the installer restores it headless on a new machine, `:Lazy restore` by
-  hand)
+- Location: `~/.local/share/nvim/site/pack/core/opt/`
+- Specs: the `lua/efr/plugins/*.lua` files, through `lua/efr/pack.lua`
+- plugins pinned in `nvim/nvim-pack-lock.json` (tracked; `vim.pack.update()` rewrites it, stage 9 applies it)
 
 ### Mason - LSP/Tools Manager
 
-`mason-tool-installer` in `nvim/lua/plugins/lsp.lua` keeps these installed (checked at every start, and by
-`MasonToolsInstallSync` headless); every name must exist in the Mason registry:
+`nvim/lua/efr/tools.lua` is a plain list (stage 9 reads it without starting nvim); missing tools install on the next
+start, and headless through `MasonToolsInstallSync`. Every name must exist in the Mason registry:
 
-**LSPs:** lua-language-server, gopls, json-lsp, typescript-language-server, astro-language-server, css-lsp,
-tailwindcss-language-server, html-lsp, yaml-language-server, jdtls, basedpyright, emmet-language-server, rust-analyzer,
-zls **Formatters:** stylua, prettier, black, isort, gofumpt, goimports, google-java-format, shfmt **Linters:**
-eslint-lsp, selene, shellcheck, golangci-lint, markdownlint
+**LSPs:** astro-language-server, basedpyright, css-lsp, emmet-language-server, eslint-lsp, gopls, html-lsp, json-lsp,
+lua-language-server, oxlint, ruff, rust-analyzer, tailwindcss-language-server, vtsls, yaml-language-server, zls
+**Formatters:** gofumpt, goimports, oxfmt, prettierd, shfmt, stylua **Linters:** golangci-lint, golangci-lint-langserver,
+markdownlint, selene, shellcheck
 
-Not from Mason: rustfmt comes with rustup (Mason dropped it), zig fmt with zig (pacman; zls stays on Mason, which
-follows zig's releases while Arch's zls lags), oxfmt and oxlint are taken from a project's `node_modules` when present.
-Formatters are wired in `formatting.lua` (conform.nvim, format on save) and linters in the same file (nvim-lint: selene,
-golangcilint, markdownlint, shellcheck; zsh is not shellchecked).
+Mason's `bin/` goes on PATH at start, so mason.nvim itself loads only for `:Mason` or an install. Not from Mason:
+rustfmt comes with rustup, zig fmt with zig (pacman; zls stays on Mason, which follows zig's releases while Arch's zls
+lags); oxfmt, oxlint, prettier and tsgo come from a project's `node_modules` first. Formatters are wired in
+`plugins/format.lua` (conform.nvim) and linters in `plugins/lint.lua` (nvim-lint: selene, markdownlint, shellcheck; zsh
+is not shellchecked).
 
 ## Common Commands
 
@@ -140,10 +149,11 @@ golangcilint, markdownlint, shellcheck; zsh is not shellchecked).
 
 ```bash
 # Open Neovim and run:
-:Lazy                # Open Lazy.nvim UI
-:Lazy sync           # Update/install plugins
-:Mason               # Open Mason UI for LSP/tools
-:MasonUpdate         # Update Mason packages
+:lua vim.pack.update()                              # review updates; :write applies them and the lockfile follows
+:lua vim.pack.update(nil, { target = "lockfile" })  # back to the tracked commits
+:Mason                                              # Open Mason UI for LSP/tools
+:MasonUpdate                                        # Update Mason packages
+ZR                                                  # restart Neovim (:restart), keeping the open files
 ```
 
 ### Zsh Plugin Management
@@ -186,17 +196,22 @@ install/lint-colors.sh                # colour literals that bypass the palette
 
 The Neovim configuration supports these languages with LSP, formatting and linting:
 
-- **TypeScript/JavaScript** - ts_ls, eslint, prettier (oxfmt and oxlint when the project has them)
+- **TypeScript/JavaScript** - one server per buffer, picked upward from it: the project's tsgo, else TypeScript 7's
+  `tsc --lsp` (`tsc`), else vtsls; eslint where an eslint config exists, oxlint where an oxlint config exists
 - **Astro, CSS, Tailwind, HTML, emmet** - astro (falls back to Mason's bundled TypeScript), cssls, tailwindcss, html,
-  emmet_language_server, prettier
+  emmet_language_server, nvim-ts-autotag
 - **Lua** - lua_ls, stylua, selene
-- **Python** - basedpyright, isort, black
-- **Go** - gopls, goimports, gofumpt, golangci-lint
-- **Rust** - rust_analyzer, rustfmt (rustup)
+- **Python** - basedpyright, ruff (lint, imports, format)
+- **Go** - gopls, goimports, gofumpt, golangci-lint (golangci_lint_ls)
+- **Rust** - rust_analyzer (clippy on save), rustfmt (rustup)
 - **Zig** - zls, zig fmt
-- **Java** - jdtls, google-java-format
 - **Shell** - shfmt, shellcheck (sh and bash)
-- **JSON/YAML/Markdown** - jsonls, yamlls, prettier, markdownlint
+- **JSON/YAML/Markdown** - jsonls, yamlls, markdownlint
+
+Web files format on save only where the project asks for it: oxfmt where an oxfmt config is found upward, prettierd
+where a prettier config is (the project's prettier only), nothing elsewhere inside a `package.json` or `.git` tree, and
+oxfmt defaults for loose files. Rust, Go, Zig, Lua, shell and Python always format. `<leader>f` always formats,
+`:FormatToggle` (`!` for every buffer) turns format on save off.
 
 ### Version Managers
 
@@ -249,8 +264,9 @@ All components use unified colors and typography:
   Medium for UI, Cartograph CF for terminal text only, sizes xs 9, sm 10, md 11, lg 13); generated per-app files under
   its `extras/` (regenerate with `make extras` there, then run `install/theme-apply.sh` here)
 - Hyprland and hyprlock: `hypr/eggfriedrice.lua` symlink and `source =` of `extras/hyprland` (colours and `$font_ui`)
-- Neovim: eggfriedrice.nvim as a local `dir =` build; lualine, incline and notify take colours from
-  `eggfriedrice.colors`
+- Neovim: eggfriedrice.nvim from the local checkout on the runtimepath (`nvim/lua/efr/theme.lua`, never through
+  vim.pack); the statusline, winbar and tabline take their `Efr*` colours from `eggfriedrice.colors` roles
+  (`nvim/lua/efr/config/look.lua`), and `:ThemeReload` re-reads the checkout
 - Starship: the `[palettes.eggfriedrice]` block in `starship/starship.toml` is copied from `extras/starship` (re-paste
   after `make extras`; stage 4 warns on drift)
 - Shell: `zsh/theme.zsh` sources `extras/zsh`, `zsh/env.zsh` sources `extras/fzf`, fast-syntax-highlighting uses
@@ -274,7 +290,7 @@ All components use unified colors and typography:
 
 The `.gitignore` excludes:
 
-- Runtime files: `.zcompdump`, `.zsh_history`, `nvim/.netrwhist`, `nvim/plugin/`
+- Runtime files: `.zcompdump`, `.zsh_history`
 - Logs and swap files
 - Machine-local files: `ghostty/local`, `zsh/local.zsh`, the GTK state files apps write into the linked config dirs
   (`gtk-3.0/bookmarks`, `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`), `opencode/google-workspace.env`
@@ -318,7 +334,7 @@ machine-local and runtime files out of the repo by adding them to `.gitignore`.
 
 - Hyprland config modules are pulled in with Lua `require("filename")` from `hyprland.lua`
 - Zsh modules are sourced dynamically via the loop in `.zshrc`
-- Neovim plugins are auto-discovered in `lua/plugins/` directory
+- Neovim plugin groups are listed in `nvim/lua/efr/plugins/init.lua`
 - Hyprland scripts are centralized in `hypr/scripts/` directory
 - Keybinds live in `hypr/keybinds.lua`, machine-only ones in a profile's `setup()`; README.md has the table, keep it in
   step with both
@@ -327,10 +343,11 @@ machine-local and runtime files out of the repo by adding them to `.gitignore`.
 
 **Adding new Neovim plugins:**
 
-1. Create or update files in `nvim/lua/plugins/`
-2. Follow existing categorization (lsp, coding, editor, ui, etc.)
-3. Specify lazy-load conditions (events, commands, keys)
-4. Run `:Lazy sync` to install
+1. Add a spec (`src = pack.gh("owner/repo")`, `lazy`, `setup`, optional `deps` and `build`) to the group's file in
+   `nvim/lua/efr/plugins/`, or a new file listed in `plugins/init.lua`
+2. Lazy by default: load it from a key, command, event or filetype with `pack.key`, `pack.cmd`, `pack.on`, `pack.ft`
+3. Restart (`ZR`): `vim.pack.add` installs it and adds it to `nvim-pack-lock.json`; commit both
+4. Measure startup against the empty-file and Lua-file numbers before and after
 
 **Adding new Zsh plugins:**
 
