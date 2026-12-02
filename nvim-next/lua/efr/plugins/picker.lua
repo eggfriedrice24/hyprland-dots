@@ -18,6 +18,12 @@ pick(";g", "git_status", nil, "Changed files")
 pick("ht", "help", nil, "Help tags")
 pick("fP", "files", { cwd = vim.fn.stdpath("data") .. "/site/pack/core/opt" }, "Find plugin file")
 
+-- a terminal in a bottom split, a third of the height (normal mode only: a space then t is typed in
+-- shells all the time); <C-;> leaves terminal mode
+pack.key("n", "<leader>t", "snacks.nvim", function()
+	Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
+end, { desc = "Toggle the terminal" })
+
 -- vim.ui.select (code actions, :Pick-style prompts) through the picker, without loading it early
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.ui.select = function(...)
@@ -43,29 +49,54 @@ return {
 			require("snacks").setup({
 				picker = {
 					enabled = true,
-					-- telescope's dropdown: a search line over the results in one centred box,
-					-- no preview (<a-p> shows it under the list when wanted)
-					layout = {
-						hidden = { "preview" },
-						layout = {
-							backdrop = false,
-							width = 0.5,
-							min_width = 80,
-							max_width = 120,
-							height = 0.4,
-							min_height = 10,
-							box = "vertical",
-							border = true,
-							title = "{title} {live} {flags}",
-							title_pos = "center",
-							{ win = "input", height = 1, border = "bottom" },
-							{ win = "list", border = "none" },
-							{ win = "preview", title = "{preview}", height = 0.5, border = "top" },
+					prompt = "❯ ",
+					-- Two shapes, one style: glass floats (no backdrop) with rounded hairline
+					-- borders and the title as the one yolk chip (the theme's Snacks* groups).
+					-- Choosing a name gets a narrow card; reading content a wide pair with the
+					-- preview beside the list.
+					layouts = {
+						-- the search line over the results; <a-p> shows a preview under them
+						card = {
+							hidden = { "preview" },
+							layout = {
+								backdrop = false,
+								width = 76,
+								min_width = 60,
+								height = 16,
+								min_height = 10,
+								box = "vertical",
+								border = "rounded",
+								title = " {title} {live} {flags}",
+								{ win = "input", height = 1, border = "bottom" },
+								{ win = "list", border = "none" },
+								{ win = "preview", title = "{preview}", height = 0.5, border = "top" },
+							},
+						},
+						wide = {
+							layout = {
+								backdrop = false,
+								width = 0.94,
+								height = 0.86,
+								box = "horizontal",
+								{
+									box = "vertical",
+									border = "rounded",
+									title = " {title} {live} {flags}",
+									{ win = "input", height = 1, border = "bottom" },
+									{ win = "list", border = "none" },
+								},
+								{ win = "preview", title = "{preview}", border = "rounded", width = 0.53 },
+							},
 						},
 					},
+					layout = "card",
 					sources = {
 						files = { hidden = true },
-						grep = { hidden = true },
+						grep = { hidden = true, layout = "wide" },
+						grep_word = { layout = "wide" },
+						git_diff = { layout = "wide" },
+						diagnostics = { layout = "wide" },
+						lines = { layout = "wide" },
 					},
 				},
 			})
