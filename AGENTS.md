@@ -16,25 +16,25 @@ means a migration is still pending. Rerunning is idempotent. Helpers every stage
 
 **Machine profiles:** `machines/<profile>/` (desktop, laptop, thinkpad, framework, generic) holds everything
 machine-specific: `hypr.lua` (monitors, config, setup, hypridle), `extends`, `packages.txt`, `aur.txt`, `services`,
-`etc/`, `grub`, `system.sh`, `notes`, and the optional `keep.txt` that `dots-prune` reads and writes.
-`machines/index` maps DMI strings to a profile; `install/machine.sh` and `hypr/machine.lua` resolve it identically
-(flag, pin in `~/.config/dotfiles/profile`, DMI, battery -> laptop, else generic). Hostnames are `t` (desktop), `tt`
-(ThinkPad), `tf` (Framework), but nothing may key on the hostname.
+`etc/`, `grub`, `system.sh`, `notes`, and the optional `keep.txt` that `dots-prune` reads and writes. `machines/index`
+maps DMI strings to a profile; `install/machine.sh` and `hypr/machine.lua` resolve it identically (flag, pin in
+`~/.config/dotfiles/profile`, DMI, battery -> laptop, else generic). Hostnames are `t` (desktop), `tt` (ThinkPad), `tf`
+(Framework), but nothing may key on the hostname.
 
 **Commands:** `bin/` is linked into `~/.local/bin` by stage 3. `bin/dots-update` (alias `up`) syncs both repos,
 snapshots, upgrades packages and runs `install.sh --no-upgrade`. `bin/dots-snapshot` owns every snapper call (status,
 pre, post, discard, create, list, rollback, undo, cleanup); it is a no-op on this ext4 desktop. `bin/dots-prune` (also
 `up --prune`) offers the packages the lists do not account for, and records kept ones in `machines/<profile>/keep.txt`.
-`bin/dots-sync --from|--to HOST` carries Claude Code's setup (both `~/.claude` and claudew's `~/.claude-work`, never
-the login tokens) and the project roots between machines over SSH, never deleting or overwriting newer files; what it
+`bin/dots-sync --from|--to HOST` carries Claude Code's setup (both `~/.claude` and claudew's `~/.claude-work`, never the
+login tokens) and the project roots between machines over SSH, never deleting or overwriting newer files; what it
 carries is in `sync.conf`. `install/migrate.sh` runs and lists the one-off migrations in `install/migrations/`.
 README.md documents all five.
 
 **Zsh XDG Setup:** `~/.zshenv` is a symlink to `zsh/.zshenv`, which sets `ZDOTDIR="$HOME/.config/zsh"`.
 
-**Hyprland Auto-Start:** `zsh/.zprofile` sources `zsh/session.zsh` (PATH, XDG dirs, EDITOR, VISUAL, BROWSER,
-TERMINAL), hands those names to systemd and D-Bus activation, and execs Hyprland on a TTY1 login outside any graphical
-session. The ssh agent is keychain (`zsh/env.zsh`): the first terminal after a boot asks for the efr passphrase.
+**Hyprland Auto-Start:** `zsh/.zprofile` sources `zsh/session.zsh` (PATH, XDG dirs, EDITOR, VISUAL, BROWSER, TERMINAL),
+hands those names to systemd and D-Bus activation, and execs Hyprland on a TTY1 login outside any graphical session. The
+ssh agent is keychain (`zsh/env.zsh`): the first terminal after a boot asks for the efr passphrase.
 
 **Bootstrap Process:**
 
@@ -51,22 +51,23 @@ All major components use a source/import pattern to split configs into logical m
 
 **Hyprland** - Lua config (0.55+ format), main config at `hypr/hyprland.lua` requires:
 
-- `startup.lua` - Autostart (polkit agent, dunst, cliphist text watcher, awww with the remembered wallpaper,
-  waybar at once (no start delay) logging to `~/.local/state/waybar.log`, the battery watcher, hypridle with the
-  profile's config; Hyprland itself hands the session environment to systemd, pipewire is socket-activated)
+- `startup.lua` - Autostart (polkit agent, dunst, cliphist text watcher, awww with the remembered wallpaper, waybar at
+  once (no start delay) logging to `~/.local/state/waybar.log`, the battery watcher, hypridle with the profile's config;
+  Hyprland itself hands the session environment to systemd, pipewire is socket-activated)
 - `env.lua` - Environment variables
 - `windowrule.lua` - Window and layer rules
 - `keybinds.lua` - Keyboard shortcuts
-- `littlezen.lua` - Little Zen on SUPER+SHIFT+T (keybinds.lua requires it): sends Zen its own Alt+L, as Linux has
-  no global shortcut, starting Zen first; a named rule puts it on the current workspace, and it is kept floating,
-  never maximized, 1100x800 in the middle once it shows a page
-- `eggfriedrice.lua` - symlink to the eggfriedrice.nvim Lua palette module (`extras/lua`); `require("eggfriedrice")` gives `.border`, `.alpha.<name>`, `.hex.<name>`
+- `littlezen.lua` - Little Zen on SUPER+SHIFT+T (keybinds.lua requires it): sends Zen its own Alt+L, as Linux has no
+  global shortcut, starting Zen first; a named rule puts it on the current workspace, and it is kept floating, never
+  maximized, 1100x800 in the middle once it shows a page
+- `eggfriedrice.lua` - symlink to the eggfriedrice.nvim Lua palette module (`extras/lua`); `require("eggfriedrice")`
+  gives `.border`, `.alpha.<name>`, `.hex.<name>`
 - `machine.lua` - resolves the machine profile and loads `machines/<profile>/hypr.lua` through the tracked
   `hypr/machines -> ../machines` link; `hyprland.lua` applies its monitors first and its config and `setup()` last
 
 `hypr/hypridle.conf` (the desktop's lock-only idle; laptops use `machines/laptop/hypridle.conf`) and
-`hypr/hyprlock.conf` belong to hypridle/hyprlock (separate tools, still hyprlang).
-Lua API reference: `/usr/share/hypr/stubs/hl.meta.lua` (lua-ls picks it up via `hypr/.luarc.json`).
+`hypr/hyprlock.conf` belong to hypridle/hyprlock (separate tools, still hyprlang). Lua API reference:
+`/usr/share/hypr/stubs/hl.meta.lua` (lua-ls picks it up via `hypr/.luarc.json`).
 
 **Zsh** - `.zshrc` sources the modules in a plain loop, in order:
 
@@ -115,8 +116,8 @@ Key plugins:
 
 - Location: `~/.local/share/nvim/lazy/`
 - Configuration: `nvim/lua/config/lazy.lua`
-- plugins pinned in `lazy-lock.json` (tracked; the installer restores it headless on a new machine, `:Lazy restore`
-  by hand)
+- plugins pinned in `lazy-lock.json` (tracked; the installer restores it headless on a new machine, `:Lazy restore` by
+  hand)
 
 ### Mason - LSP/Tools Manager
 
@@ -125,14 +126,13 @@ Key plugins:
 
 **LSPs:** lua-language-server, gopls, json-lsp, typescript-language-server, astro-language-server, css-lsp,
 tailwindcss-language-server, html-lsp, yaml-language-server, jdtls, basedpyright, emmet-language-server, rust-analyzer,
-zls
-**Formatters:** stylua, prettier, black, isort, gofumpt, goimports, google-java-format, shfmt **Linters:** eslint-lsp,
-selene, shellcheck, golangci-lint, markdownlint
+zls **Formatters:** stylua, prettier, black, isort, gofumpt, goimports, google-java-format, shfmt **Linters:**
+eslint-lsp, selene, shellcheck, golangci-lint, markdownlint
 
-Not from Mason: rustfmt comes with rustup (Mason dropped it), zig fmt with zig (pacman; zls stays on Mason,
-which follows zig's releases while Arch's zls lags), oxfmt and oxlint are taken from a project's
-`node_modules` when present. Formatters are wired in `formatting.lua` (conform.nvim, format on save) and linters in
-the same file (nvim-lint: selene, golangcilint, markdownlint, shellcheck; zsh is not shellchecked).
+Not from Mason: rustfmt comes with rustup (Mason dropped it), zig fmt with zig (pacman; zls stays on Mason, which
+follows zig's releases while Arch's zls lags), oxfmt and oxlint are taken from a project's `node_modules` when present.
+Formatters are wired in `formatting.lua` (conform.nvim, format on save) and linters in the same file (nvim-lint: selene,
+golangcilint, markdownlint, shellcheck; zsh is not shellchecked).
 
 ## Common Commands
 
@@ -216,23 +216,23 @@ units find `node` too; `zsh/env.zsh` adds `fnm env --use-on-cd`:
 
 Configured in `machines/<profile>/hypr.lua`, never in the shared hypr files:
 
-- Desktop: DP-1 (ASUS OLED, 2560x1440@240, bitdepth 10, coupled to `video=DP-1` in `machines/desktop/grub`) and
-  HDMI-A-1 (HP, landscape, SUPER+O flips it)
-- Laptop layer: eDP-1 at scale 1 plus a catch-all rule for anything plugged in; the lid locks and blanks, and on AC
-  the laptop keeps running (`machines/laptop/etc/systemd/logind.conf.d/10-lid.conf`)
+- Desktop: DP-1 (ASUS OLED, 2560x1440@240, bitdepth 10, coupled to `video=DP-1` in `machines/desktop/grub`) and HDMI-A-1
+  (HP, landscape, SUPER+O flips it)
+- Laptop layer: eDP-1 at scale 1 plus a catch-all rule for anything plugged in; the lid locks and blanks, and on AC the
+  laptop keeps running (`machines/laptop/etc/systemd/logind.conf.d/10-lid.conf`)
 - Framework: eDP-1 at scale 1.6 (VERIFY values are settled with `machines/framework/ARRIVAL.md`), gestures, lid handling
 - Waybar on all outputs
 
 ### Migrations, updates and snapshots
 
-- A change that must remove or replace something on machines that already ran an older version (a package, a config
-  dir, an `/etc` file) is a new migration: `install/migrate.sh --new <slug>`, description on line 2, helpers from
+- A change that must remove or replace something on machines that already ran an older version (a package, a config dir,
+  an `/etc` file) is a new migration: `install/migrate.sh --new <slug>`, description on line 2, helpers from
   `install/utils.sh` and `install/migrate.sh` (`remove_packages`, `swap_package`, `remove_path`, `remove_etc_file`,
   `as_root`). Never edit a migration that has been pushed; delete one when the thing it removes is added back.
 - Gate behaviour on `PROFILE` or on a capability (`has_battery`, `has_snapshots`, `has_pkg`), never on the hostname.
 - `dots-update` is the only caller of `dots-snapshot pre/post/discard`; snap-pac covers ad-hoc pacman runs.
-- State lives in `~/.local/state/dotfiles/` (`migrations`, `update/`, `install/` logs, `last-rollback`); the profile
-  pin in `~/.config/dotfiles/profile`.
+- State lives in `~/.local/state/dotfiles/` (`migrations`, `update/`, `install/` logs, `last-rollback`); the profile pin
+  in `~/.config/dotfiles/profile`.
 
 ### Keyboard Layouts
 
@@ -245,22 +245,28 @@ Configured in `hypr/hyprland.lua`:
 
 All components use unified colors and typography:
 
-- Source of truth: `~/p/eggfriedrice.nvim/lua/eggfriedrice/colors.lua` and `typography.lua` (Atkinson Hyperlegible
-  Next Medium for UI, Cartograph CF for terminal text only, sizes xs 9, sm 10, md 11, lg 13); generated per-app files under its `extras/`
-  (regenerate with `make extras` there, then run `install/theme-apply.sh` here)
+- Source of truth: `~/p/eggfriedrice.nvim/lua/eggfriedrice/colors.lua` and `typography.lua` (Atkinson Hyperlegible Next
+  Medium for UI, Cartograph CF for terminal text only, sizes xs 9, sm 10, md 11, lg 13); generated per-app files under
+  its `extras/` (regenerate with `make extras` there, then run `install/theme-apply.sh` here)
 - Hyprland and hyprlock: `hypr/eggfriedrice.lua` symlink and `source =` of `extras/hyprland` (colours and `$font_ui`)
-- Neovim: eggfriedrice.nvim as a local `dir =` build; lualine, incline and notify take colours from `eggfriedrice.colors`
-- Starship: the `[palettes.eggfriedrice]` block in `starship/starship.toml` is copied from `extras/starship` (re-paste after `make extras`; stage 4 warns on drift)
-- Shell: `zsh/theme.zsh` sources `extras/zsh`, `zsh/env.zsh` sources `extras/fzf`, fast-syntax-highlighting uses `extras/fsh` via `fast-theme`
+- Neovim: eggfriedrice.nvim as a local `dir =` build; lualine, incline and notify take colours from
+  `eggfriedrice.colors`
+- Starship: the `[palettes.eggfriedrice]` block in `starship/starship.toml` is copied from `extras/starship` (re-paste
+  after `make extras`; stage 4 warns on drift)
+- Shell: `zsh/theme.zsh` sources `extras/zsh`, `zsh/env.zsh` sources `extras/fzf`, fast-syntax-highlighting uses
+  `extras/fsh` via `fast-theme`
 - waybar imports `extras/gtk` (colours, `font.css`); ghostty's tab bar imports `extras/gtk` (colours, `typography.css`);
   rofi imports `extras/rofi` (colours, launcher roles, `@font-ui-sm` and friends); dunst, bat, eza, btop, opencode and
   frameit link or include their extras
-- GTK apps: `gtk-3.0/` and `gtk-4.0/` import `extras/adw` (named colors that recolor adw-gtk3 and libadwaita) plus `extras/gtk`; `gtk-3.0/thunar.css` styles Thunar; the UI font is the gsettings `font-name` stage 6 sets; `install/papirus-folders.sh` builds Papirus-Dark-eggfriedrice from `extras/papirus` (`install/theme-apply.sh` reruns it when needed)
+- GTK apps: `gtk-3.0/` and `gtk-4.0/` import `extras/adw` (named colors that recolor adw-gtk3 and libadwaita) plus
+  `extras/gtk`; `gtk-3.0/thunar.css` styles Thunar; the UI font is the gsettings `font-name` stage 6 sets;
+  `install/papirus-folders.sh` builds Papirus-Dark-eggfriedrice from `extras/papirus` (`install/theme-apply.sh` reruns
+  it when needed)
 - GRUB: `grub/theme.txt` and `grub/logo.svg` (the eggfriedrice.code egg) are templates that `install/grub-theme.sh`
   fills from `extras/palette` (colours, font.ui at its weight, font.mono as PF2 fonts, sizes scaled to the panel) and
   installs in `/boot/grub/themes/eggfriedrice`; stage 6 runs it when its stamp is stale, sets `GRUB_THEME`, installs
-  `install/etc/grub.d/01_eggfriedrice` (the console background) and reruns grub-mkconfig. GRUB draws a progress bar
-  at least 200x28 and a selection box's corners outside the item, hence the nine-piece PNGs it generates
+  `install/etc/grub.d/01_eggfriedrice` (the console background) and reruns grub-mkconfig. GRUB draws a progress bar at
+  least 200x28 and a selection box's corners outside the item, hence the nine-piece PNGs it generates
 - Every extra the dotfiles reference is listed in `THEME_REQUIRED_EXTRAS` (`install/utils.sh`); stage 2 and
   `dots-update` fail when one is missing. `install/lint-colors.sh` reports hex literals outside its allowlist.
 
@@ -273,7 +279,8 @@ The `.gitignore` excludes:
 - Machine-local files: `ghostty/local`, `zsh/local.zsh`, the GTK state files apps write into the linked config dirs
   (`gtk-3.0/bookmarks`, `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`), `opencode/google-workspace.env`
 
-`AGENTS.md` is tracked, and so is `CLAUDE.md`, a one-line `@AGENTS.md` import: edit `AGENTS.md`, never copy it. Keep machine-local and runtime files out of the repo by adding them to `.gitignore`.
+`AGENTS.md` is tracked, and so is `CLAUDE.md`, a one-line `@AGENTS.md` import: edit `AGENTS.md`, never copy it. Keep
+machine-local and runtime files out of the repo by adding them to `.gitignore`.
 
 ## System Requirements
 
@@ -286,14 +293,14 @@ The `.gitignore` excludes:
 - **Fonts:** Atkinson Hyperlegible Next (UI, the variable font, tracked in `fonts/`: the AUR is its only package),
   Cartograph CF (terminal, tracked in `fonts/`), JetBrainsMono Nerd Font (icons), Noto Color Emoji. The font picker's
   other UI candidates: Nunito (tracked in `fonts/`, Arch's ttf-nunito has no Medium), Inter (inter-font) and, from
-  Google Fonts into `~/.local/share/fonts/eggfriedrice` by `hypr/scripts/font-picker --fetch` in stage 9, M PLUS
-  Rounded 1c, Google Sans Flex, Figtree, Rubik and Lexend. Georgian: no UI font has it, so
+  Google Fonts into `~/.local/share/fonts/eggfriedrice` by `hypr/scripts/font-picker --fetch` in stage 9, M PLUS Rounded
+  1c, Google Sans Flex, Figtree, Rubik and Lexend. Georgian: no UI font has it, so
   `fontconfig/60-eggfriedrice-georgian.conf` (linked into `~/.config/fontconfig/conf.d` by stage 3) sends Georgian
-  letters, and only them, to FiraGO (Medium in the UI, Regular in Chromium apps; Regular, Medium, SemiBold and Bold
-  are fetched), GTK and Chromium apps and generic sans-serif, serif and Helvetica requests alike; English, digits and
-  punctuation stay in the font the app asked for. It hides Noto Sans and Serif Georgian, whose noto-fonts rules
-  would otherwise win generic requests. FiraGO comes from bBox Type's repository by the same `--fetch`; a
-  Georgian-only font loses Chromium's character lookups, hence FiraGO
+  letters, and only them, to FiraGO (Medium in the UI, Regular in Chromium apps; Regular, Medium, SemiBold and Bold are
+  fetched), GTK and Chromium apps and generic sans-serif, serif and Helvetica requests alike; English, digits and
+  punctuation stay in the font the app asked for. It hides Noto Sans and Serif Georgian, whose noto-fonts rules would
+  otherwise win generic requests. FiraGO comes from bBox Type's repository by the same `--fetch`; a Georgian-only font
+  loses Chromium's character lookups, hence FiraGO
 - **Additional tools:** waybar, dunst, rofi, awww, cliphist, hypridle, hyprlock, polkit-kde-agent, pipewire, Thunar
 
 ## Code Modification Guidelines
@@ -301,7 +308,8 @@ The `.gitignore` excludes:
 ### When Editing Configurations
 
 1. **Preserve modular structure** - Don't consolidate split configs back into monolithic files
-2. **Maintain theme consistency** - New colours come from the eggfriedrice palette: add the role in the design system and regenerate the extras
+2. **Maintain theme consistency** - New colours come from the eggfriedrice palette: add the role in the design system
+   and regenerate the extras
 3. **Follow XDG standards** - All new paths should use XDG environment variables
 4. **Use lazy-loading** - New plugins should specify lazy-load conditions
 5. **Update documentation** - If adding significant features, update README.md
@@ -312,8 +320,8 @@ The `.gitignore` excludes:
 - Zsh modules are sourced dynamically via the loop in `.zshrc`
 - Neovim plugins are auto-discovered in `lua/plugins/` directory
 - Hyprland scripts are centralized in `hypr/scripts/` directory
-- Keybinds live in `hypr/keybinds.lua`, machine-only ones in a profile's `setup()`; README.md has the table, keep it
-  in step with both
+- Keybinds live in `hypr/keybinds.lua`, machine-only ones in a profile's `setup()`; README.md has the table, keep it in
+  step with both
 
 ### Plugin Management
 
