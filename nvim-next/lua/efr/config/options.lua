@@ -53,7 +53,13 @@ opt.cmdheight = 0
 opt.winborder = "rounded"
 opt.pumheight = 10
 opt.shortmess:append("c")
-opt.fillchars:append({ stl = " ", diff = "╱", eob = " " })
+opt.fillchars:append({ stl = " ", diff = "╱", eob = " ", fold = " " })
+
+-- folds (treesitter sets the method per buffer): everything starts open, a closed fold shows its
+-- first line with its own highlighting instead of "+-- N lines"
+opt.foldlevel = 99
+opt.foldlevelstart = 99
+opt.foldtext = ""
 
 -- windows
 opt.splitbelow = true
