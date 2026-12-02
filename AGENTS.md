@@ -40,8 +40,9 @@ ssh agent is keychain (`zsh/env.zsh`): the first terminal after a boot asks for 
 
 - Zsh auto-installs Zinit plugin manager on first run (stage 4 runs that first shell)
 - Neovim installs its plugins through the built-in `vim.pack` at their commits in `nvim/nvim-pack-lock.json`; stage 9
-  runs it headless on every install (`install/nvim-sync.lua` also moves installed plugins to a pulled lockfile) and
-  installs the Mason tools in `nvim/lua/efr/tools.lua` when any is missing
+  runs it headless on every install (`install/nvim-sync.lua` also moves installed plugins to a pulled lockfile and
+  builds the missing parsers in `nvim/lua/efr/parsers.lua`) and installs the Mason tools in `nvim/lua/efr/tools.lua`
+  when any is missing
 - Both use lazy-loading for optimal performance
 
 ## Key Architectural Patterns

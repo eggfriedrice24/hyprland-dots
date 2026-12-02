@@ -123,9 +123,9 @@ The stages in `install/stages/` run in order:
    [Migrations](#migrations))
 9. **finalize** - the font picker's UI fonts from Google Fonts and FiraGO's repository (`font-picker --fetch`, optional,
    needs the network), font cache, XDG user dirs, state dirs, Rust nightly, Node 22 via fnm, Neovim plugins (every run,
-   at the tracked `nvim-pack-lock.json`) and Mason tools (when any is missing), both headless, Claude Code, seeds
-   `opencode/google-workspace.env` from its example, Stremio flatpak, then a summary: failed optional steps, what needs
-   a restart, relogin or reboot, the manual steps and the profile's `notes`
+   at the tracked `nvim-pack-lock.json`, and the treesitter parsers) and Mason tools (when any is missing), both
+   headless, Claude Code, seeds `opencode/google-workspace.env` from its example, Stremio flatpak, then a summary:
+   failed optional steps, what needs a restart, relogin or reboot, the manual steps and the profile's `notes`
 
 Optional steps (AUR builds, the font fetch, rustup, fnm, Neovim, Claude Code, flatpak, gsettings) do not stop the run;
 they are listed at the end. The script is idempotent: rerun it after pulling to converge a machine, or let `dots-update`
