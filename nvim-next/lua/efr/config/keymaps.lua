@@ -13,9 +13,6 @@ map("n", "te", "<cmd>tabedit<cr>")
 map("n", "<Tab>", "<cmd>tabnext<cr>", silent)
 map("n", "<S-Tab>", "<cmd>tabprevious<cr>", silent)
 
--- file explorer (netrw for now, oil from step 7)
-map("n", "ex", "<cmd>Explore<cr>")
-
 -- motion: line start/end, and j/k over wrapped lines
 map({ "n", "o", "x" }, "<s-h>", "^", silent)
 map({ "n", "o", "x" }, "<s-l>", "g_", silent)

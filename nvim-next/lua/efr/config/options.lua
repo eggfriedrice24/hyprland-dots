@@ -4,9 +4,11 @@ local opt = vim.opt
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- built-in plugins and providers nothing here uses; netrw stays until oil takes over,
+-- built-in plugins and providers nothing here uses (oil replaces netrw; gx is built in, not netrw),
 -- matchit stays for % on html tags
 for _, name in ipairs({
+	"loaded_netrw",
+	"loaded_netrwPlugin",
 	"loaded_gzip",
 	"loaded_tarPlugin",
 	"loaded_zipPlugin",
