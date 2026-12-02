@@ -69,30 +69,42 @@ else
     warn "fnm not found, no Node version installed"
 fi
 
-# Neovim: plugins at the commits in the tracked lazy-lock.json, then the Mason tools, both headless
-# and only on a machine that has neither yet (later additions install on the next interactive start).
-# Each run ends with a check that exits 1 when something is still missing, since a failed clone or
-# download leaves nvim's own exit status at 0. Treesitter parsers still build on the first real start.
+# Neovim, headless: plugins at their commits in the tracked nvim/nvim-pack-lock.json on every run
+# (a start installs the missing ones, install/nvim-sync.lua moves the rest to a pulled lockfile),
+# then the Mason tools in nvim/lua/efr/tools.lua when any is missing. Both end with a check that
+# exits 1 while something is missing, since a failed clone or download leaves nvim's own exit
+# status at 0. vim.pack rewrites the lockfile when a clone fails: the tracked one is put back.
+# Treesitter parsers build on the first real start.
 if has_cmd nvim neovim; then
-    nvim_data="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
-    nvim_new=0
-    if [[ -d "$nvim_data/lazy" ]]; then
-        success "Neovim plugins installed ($nvim_data/lazy)"
+    nvim_lock="$DOTFILES_DIR/nvim/nvim-pack-lock.json"
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        dry "nvim --headless: install missing plugins and move the rest to nvim-pack-lock.json"
     else
-        nvim_new=1
-        info "Installing Neovim plugins from lazy-lock.json (headless)..."
-        try "Neovim plugins (start nvim and run :Lazy restore)" \
-            timeout 900 nvim --headless "+Lazy! restore" \
-            "+lua if vim.iter(require('lazy').plugins()):any(function(p) return not p._.installed end) then vim.cmd.cquit() end" \
-            +qa </dev/null
+        info "Neovim plugins from nvim-pack-lock.json (headless)..."
+        lock_copy="$(mktemp)"
+        cp -- "$nvim_lock" "$lock_copy"
+        try "Neovim plugins (start nvim; then :lua vim.pack.update(nil, { target = 'lockfile' }))" \
+            timeout 900 nvim --headless "+luafile $DOTFILES_DIR/install/nvim-sync.lua" </dev/null
+        if ! cmp -s -- "$lock_copy" "$nvim_lock"; then
+            warn "vim.pack rewrote nvim-pack-lock.json (a failed clone?): restoring the tracked one"
+            cp -- "$lock_copy" "$nvim_lock"
+        fi
+        rm -f -- "$lock_copy"
     fi
-    if ((! nvim_new)) && [[ -n "$(ls -A "$nvim_data/mason/packages" 2>/dev/null)" ]]; then
-        success "Mason tools installed ($nvim_data/mason/packages)"
+    # the tool list is a plain Lua table: read it without starting nvim
+    mason_dir="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/mason"
+    mason_missing=0
+    while read -r tool; do
+        [[ -d "$mason_dir/packages/$tool" ]] || mason_missing=1
+    done < <(grep -oE '^\s*"[a-z0-9-]+"' "$DOTFILES_DIR/nvim/lua/efr/tools.lua" | tr -d ' \t"')
+    if ((! mason_missing)); then
+        success "Mason tools installed ($mason_dir/packages)"
     else
         info "Installing Mason tools (headless)..."
         try "Mason tools (start nvim and run :MasonToolsInstallSync)" \
-            timeout 1200 nvim --headless +MasonToolsInstallSync \
-            "+lua local r = require('mason-registry'); local o = require('lazy.core.plugin').values(require('lazy.core.config').plugins['mason-tool-installer.nvim'], 'opts', false); if vim.iter(o.ensure_installed):any(function(n) return not r.is_installed(type(n) == 'table' and n[1] or n) end) then vim.cmd.cquit() end" \
+            timeout 1200 nvim --headless "+lua require('efr.pack').ensure('mason-tool-installer.nvim')" \
+            +MasonToolsInstallSync \
+            "+lua for _, n in ipairs(require('efr.tools')) do if not vim.uv.fs_stat(vim.env.MASON .. '/packages/' .. n) then vim.cmd.cquit() end end" \
             +qa </dev/null
     fi
 fi

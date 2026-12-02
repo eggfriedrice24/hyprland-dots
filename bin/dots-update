@@ -550,10 +550,10 @@ report() {
         ! git -C "$THEME_DIR" diff --quiet "$THEME_OLD" "$THEME_NEW" -- extras/ 2>/dev/null; then
         restart+=("waybar, dunst and open GTK apps (new theme colours)")
     fi
-    # plugins follow the tracked lock file only when asked to
+    # a pulled nvim-pack-lock.json needs nothing here: stage 9 moves the plugins to it
     if [[ "${DOTS_STATUS:-}" == @(updated|would-update) && -n "${DOTS_OLD:-}" ]] &&
-        ! git -C "$DOTFILES_DIR" diff --quiet "$DOTS_OLD" "$DOTS_NEW" -- nvim/lazy-lock.json 2>/dev/null; then
-        todo+=("nvim/lazy-lock.json changed: run :Lazy restore in nvim")
+        ! git -C "$DOTFILES_DIR" diff --quiet "$DOTS_OLD" "$DOTS_NEW" -- nvim/nvim-pack-lock.json 2>/dev/null; then
+        restart+=("open nvim sessions (plugins moved to the pulled nvim-pack-lock.json)")
     fi
 
     {
