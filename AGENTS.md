@@ -91,6 +91,8 @@ theme, then `lua/efr/plugins/`:
 - `lua/efr/util/` - statusline, winbar, tabline, buffers, copy, git; `lua/efr/tools.lua` the Mason list;
   `lua/efr/theme.lua` puts the local eggfriedrice checkout on the runtimepath
 - `after/lsp/<server>.lua` - one file per server's settings
+- `<leader>?` opens the cheatsheet: every key the config maps with a `desc`, by the file that maps it
+  (`lua/efr/util/keys.lua` notes them as they are set, so a new key needs only its `desc`)
 - `nvim.old/` - the lazy.nvim config from before the rebuild (Dec 2026), run with `nvo` (`NVIM_APPNAME=nvim.old`); its
   plugins live in `~/.local/share/nvim.old`, its Mason dir is a link to the new config's
 
