@@ -35,3 +35,14 @@ map("t", "<C-;>", [[<C-\><C-n>]], silent)
 
 -- reload the whole config in place (0.12's :restart)
 map("n", "ZR", "<cmd>restart<cr>", { desc = "Restart Neovim" })
+
+-- where the cursor is, or the selected code, for a review or a prompt
+map("n", "<leader>yf", function()
+	require("efr.util.copy").position()
+end, { desc = "Copy path:line (repository relative)" })
+map("n", "<leader>yp", function()
+	require("efr.util.copy").position(true)
+end, { desc = "Copy path:line (absolute)" })
+map("x", "<leader>cc", function()
+	require("efr.util.copy").codeblock()
+end, { desc = "Copy the selection as a code block" })
