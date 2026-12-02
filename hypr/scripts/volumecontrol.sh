@@ -27,19 +27,23 @@ notify_vol() {
 }
 
 case $1 in
-    # -l 1.0 caps the volume at 100 percent
-    i) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
-        notify_vol
-        ;;
-    d) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-
-        notify_vol
-        ;;
-    m) pactl set-sink-mute @DEFAULT_SINK@ toggle
-        notify_vol
-        ;;
-    *) echo "volumecontrol.sh [action]"
-        echo "i -- increase volume [+5]"
-        echo "d -- decrease volume [-5]"
-        echo "m -- mute [x]"
-        ;;
+# -l 1.0 caps the volume at 100 percent
+i)
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+    notify_vol
+    ;;
+d)
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-
+    notify_vol
+    ;;
+m)
+    pactl set-sink-mute @DEFAULT_SINK@ toggle
+    notify_vol
+    ;;
+*)
+    echo "volumecontrol.sh [action]"
+    echo "i -- increase volume [+5]"
+    echo "d -- decrease volume [-5]"
+    echo "m -- mute [x]"
+    ;;
 esac

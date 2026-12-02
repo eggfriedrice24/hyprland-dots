@@ -140,15 +140,15 @@ theme_apply_papirus() {
     fi
     out="$("$script" --check 2>&1)" || status=$?
     case "$status" in
-        0) success "Papirus folder icons are current" ;;
-        1)
-            info "Rebuilding Papirus folder icons (${out#papirus-folders: })..."
-            run "$script"
-            ;;
-        *)
-            warn "${out:-papirus-folders.sh --check failed}"
-            return 1
-            ;;
+    0) success "Papirus folder icons are current" ;;
+    1)
+        info "Rebuilding Papirus folder icons (${out#papirus-folders: })..."
+        run "$script"
+        ;;
+    *)
+        warn "${out:-papirus-folders.sh --check failed}"
+        return 1
+        ;;
     esac
 }
 
@@ -188,19 +188,19 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     # shellcheck source=install/utils.sh
     source "${DOTFILES_DIR}/install/utils.sh"
     case "${1:-}" in
-        "") ;;
-        --force) THEME_APPLY_FORCE=1 ;;
-        -h | --help)
-            echo "Usage: $0 [--force]   rebuild derived theme artifacts that are older than the theme (DRY_RUN=1: print only)"
-            exit 0
-            ;;
-        *)
-            echo "Unknown option: $1" >&2
-            exit 1
-            ;;
+    "") ;;
+    --force) THEME_APPLY_FORCE=1 ;;
+    -h | --help)
+        echo "Usage: $0 [--force]   rebuild derived theme artifacts that are older than the theme (DRY_RUN=1: print only)"
+        exit 0
+        ;;
+    *)
+        echo "Unknown option: $1" >&2
+        exit 1
+        ;;
     esac
     theme_apply_all
-    if (( ${#FAILED[@]} )); then
+    if ((${#FAILED[@]})); then
         warn "Failed: ${FAILED[*]}"
         exit 1
     fi

@@ -8,30 +8,30 @@
 PS=${PS_DIR:-/sys/class/power_supply}
 
 on_battery() {
-  found=0
-  for d in "$PS"/*; do
-    [ -e "$d/type" ] || continue
-    case $(cat "$d/type" 2>/dev/null) in
-      Mains)
-        [ "$(cat "$d/online" 2>/dev/null)" = "1" ] && return 1
-        ;;
-      Battery)
-        # only the system battery; a Bluetooth keyboard or mouse is a Battery too
-        case ${d##*/} in
-          BAT*)
-            [ "$(cat "$d/status" 2>/dev/null)" = "Discharging" ] && found=1
+    found=0
+    for d in "$PS"/*; do
+        [ -e "$d/type" ] || continue
+        case $(cat "$d/type" 2>/dev/null) in
+        Mains)
+            [ "$(cat "$d/online" 2>/dev/null)" = "1" ] && return 1
+            ;;
+        Battery)
+            # only the system battery; a Bluetooth keyboard or mouse is a Battery too
+            case ${d##*/} in
+            BAT*)
+                [ "$(cat "$d/status" 2>/dev/null)" = "Discharging" ] && found=1
+                ;;
+            esac
             ;;
         esac
-        ;;
-    esac
-  done
-  [ "$found" -eq 1 ]
+    done
+    [ "$found" -eq 1 ]
 }
 
 on_battery || exit 0
 
 if [ "${IDLE_SUSPEND_DRY:-0}" = "1" ]; then
-  echo "dry: systemctl suspend"
+    echo "dry: systemctl suspend"
 else
-  systemctl suspend
+    systemctl suspend
 fi

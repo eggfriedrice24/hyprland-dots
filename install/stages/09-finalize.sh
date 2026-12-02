@@ -40,7 +40,7 @@ done
 scripts_dir="${DOTFILES_DIR}/hypr/scripts"
 if [[ -d "$scripts_dir" ]]; then
     mapfile -d '' not_executable < <(find "$scripts_dir" -maxdepth 1 -type f ! -perm -u+x -print0)
-    if (( ${#not_executable[@]} )); then
+    if ((${#not_executable[@]})); then
         run chmod +x "${not_executable[@]}"
     fi
     success "Hyprland scripts are executable"
@@ -86,7 +86,7 @@ if has_cmd nvim neovim; then
             "+lua if vim.iter(require('lazy').plugins()):any(function(p) return not p._.installed end) then vim.cmd.cquit() end" \
             +qa </dev/null
     fi
-    if (( ! nvim_new )) && [[ -n "$(ls -A "$nvim_data/mason/packages" 2>/dev/null)" ]]; then
+    if ((! nvim_new)) && [[ -n "$(ls -A "$nvim_data/mason/packages" 2>/dev/null)" ]]; then
         success "Mason tools installed ($nvim_data/mason/packages)"
     else
         info "Installing Mason tools (headless)..."
@@ -137,11 +137,11 @@ if [[ "${QUIET:-0}" != "1" ]]; then
     info "Installation complete. Reboot and log in on TTY1 to start Hyprland."
     echo
 fi
-if (( ${#AUR_FAILED[@]} )); then
+if ((${#AUR_FAILED[@]})); then
     warn "These AUR packages failed to build; install them by hand: ${AUR_HELPER:-yay} -S ${AUR_FAILED[*]}"
     echo
 fi
-if (( ${#FAILED[@]} )); then
+if ((${#FAILED[@]})); then
     warn "These optional steps failed; rerun the installer or do them by hand:"
     printf '  - %s\n' "${FAILED[@]}"
     echo
@@ -155,7 +155,7 @@ elif [[ -n "${MIGRATION_FAILED:-}" ]]; then
     echo
 fi
 # shellcheck disable=SC2153 # NOTES is filled by note() in install/utils.sh
-if (( ${#NOTES[@]} )) && [[ -z "${DOTS_NOTES_FILE:-}" ]]; then
+if ((${#NOTES[@]})) && [[ -z "${DOTS_NOTES_FILE:-}" ]]; then
     warn "Before this run's changes are all in effect:"
     printf '  - %s\n' "${NOTES[@]}"
     echo
@@ -172,7 +172,7 @@ if [[ "${QUIET:-0}" != "1" ]]; then
     mapfile -t note_files < <(profile_files notes)
     for notes in "${note_files[@]}"; do
         mapfile -t note_lines < <(sed 's/^[[:space:]]*//; /^#/d; /^$/d' "$notes")
-        if (( ${#note_lines[@]} )); then
+        if ((${#note_lines[@]})); then
             echo
             info "For the $(layer_of "$notes") profile:"
             printf '  - %s\n' "${note_lines[@]}"

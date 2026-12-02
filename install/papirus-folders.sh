@@ -23,21 +23,27 @@ stamp="$dest/.eggfriedrice-stamp"
 
 mode=build
 case "${1:-}" in
-    "") ;;
-    --check) mode=check ;;
-    --force) mode=force ;;
-    -h | --help)
-        echo "Usage: $0 [--check|--force]   build Papirus-Dark-eggfriedrice when its inputs changed"
-        exit 0
-        ;;
-    *)
-        echo "papirus-folders: unknown option: $1" >&2
-        exit 2
-        ;;
+"") ;;
+--check) mode=check ;;
+--force) mode=force ;;
+-h | --help)
+    echo "Usage: $0 [--check|--force]   build Papirus-Dark-eggfriedrice when its inputs changed"
+    exit 0
+    ;;
+*)
+    echo "papirus-folders: unknown option: $1" >&2
+    exit 2
+    ;;
 esac
 
-[[ -f "$colors" ]] || { echo "papirus-folders: missing $colors" >&2; exit 2; }
-[[ -f "$src/index.theme" ]] || { echo "papirus-folders: Papirus is not installed" >&2; exit 2; }
+[[ -f "$colors" ]] || {
+    echo "papirus-folders: missing $colors" >&2
+    exit 2
+}
+[[ -f "$src/index.theme" ]] || {
+    echo "papirus-folders: Papirus is not installed" >&2
+    exit 2
+}
 
 # what the build depends on; Papirus is identified by its index.theme (replaced by every update)
 want="colors $(sha256sum <"$colors" | cut -d' ' -f1)
@@ -119,7 +125,10 @@ done
     printf 'Name=Papirus-Dark-eggfriedrice\n'
     printf 'Comment=Papirus-Dark with folders in the eggfriedrice palette\n'
     printf 'Inherits=Papirus-Dark,breeze-dark,hicolor\n'
-    printf 'Directories=%s\n' "$(IFS=,; echo "${dirs[*]}")"
+    printf 'Directories=%s\n' "$(
+        IFS=,
+        echo "${dirs[*]}"
+    )"
     # each directory's Size/Scale/Context/Type block, copied from Papirus
     for dir in "${dirs[@]}"; do
         printf '\n'

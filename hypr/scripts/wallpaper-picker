@@ -35,27 +35,33 @@ apply() {
 }
 
 case "${1:-}" in
-    --restore)
-        timeout 5 sh -c 'until awww query >/dev/null 2>&1; do sleep 0.05; done' || true
-        apply "$(current)" none
-        exit 0
-        ;;
-    -h | --help)
-        sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
-        exit 0
-        ;;
-    "") ;;
-    *)
-        [[ -f "$1" ]] || { echo "wallpaper-picker: no such file: $1" >&2; exit 1; }
-        apply "$(realpath -s "$1")"
-        exit 0
-        ;;
+--restore)
+    timeout 5 sh -c 'until awww query >/dev/null 2>&1; do sleep 0.05; done' || true
+    apply "$(current)" none
+    exit 0
+    ;;
+-h | --help)
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+"") ;;
+*)
+    [[ -f "$1" ]] || {
+        echo "wallpaper-picker: no such file: $1" >&2
+        exit 1
+    }
+    apply "$(realpath -s "$1")"
+    exit 0
+    ;;
 esac
 
 shopt -s nullglob nocaseglob
 files=("$DIR"/*.{jpg,jpeg,png,webp,gif})
 shopt -u nocaseglob
-((${#files[@]})) || { notify-send -a wallpaper-picker "No wallpapers in ~/.wallpapers"; exit 1; }
+((${#files[@]})) || {
+    notify-send -a wallpaper-picker "No wallpapers in ~/.wallpapers"
+    exit 1
+}
 
 # square thumbnails, centre crop: rofi draws an icon in a square box, so a wide one would leave
 # empty bands above and below it

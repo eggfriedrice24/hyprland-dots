@@ -34,7 +34,10 @@ info() { printf "${BLUE}[INFO]${NC} %s\n" "$*"; }
 warn() { printf "${YELLOW}[WARN]${NC} %s\n" "$*"; }
 error() { printf "${RED}[ERROR]${NC} %s\n" "$*" >&2; }
 success() { printf "${GREEN}[OK]${NC} %s\n" "$*"; }
-die() { error "$*"; exit 1; }
+die() {
+    error "$*"
+    exit 1
+}
 heading() { printf '%b%s%b\n' "$BOLD" "$*" "$NC"; }
 trap 'error "bootstrap failed at line $LINENO: $BASH_COMMAND"' ERR
 # the temporary NOPASSWD file must not outlive the run, whether it ends, dies or is interrupted.
@@ -64,8 +67,10 @@ ask_required() { # ask_required VAR "question" [default]: like ask, but asks aga
 ask_password() { # ask_password VAR "label"
     local __var="$1" __a __b
     while :; do
-        read -rsp "$2: " __a </dev/tty; echo
-        read -rsp "Repeat: " __b </dev/tty; echo
+        read -rsp "$2: " __a </dev/tty
+        echo
+        read -rsp "Repeat: " __b </dev/tty
+        echo
         [[ -n "$__a" && "$__a" == "$__b" ]] && break
         warn "Empty or not matching, try again"
     done
@@ -112,9 +117,9 @@ ask SWAP_GB "Swap partition size in GiB (0 = none, zram is set up anyway)" 0
 ask ROOT_GB "Root size in GiB (empty = rest of the disk)" ""
 [[ -z "$ROOT_GB" || "$ROOT_GB" =~ ^[0-9]+$ ]] || die "Not a number: $ROOT_GB"
 # refuse sizes that do not fit before anything is wiped
-disk_gib=$(( $(lsblk -bdno SIZE "$ROOT_DISK") / 1024**3 ))
+disk_gib=$(($(lsblk -bdno SIZE "$ROOT_DISK") / 1024 ** 3))
 root_min=${ROOT_GB:-20} # without a root size, leave at least 20 GiB for it
-(( ESP_GB + SWAP_GB + root_min < disk_gib )) ||
+((ESP_GB + SWAP_GB + root_min < disk_gib)) ||
     die "${ESP_GB} GiB ESP + ${SWAP_GB} GiB swap + ${root_min} GiB root does not fit on $ROOT_DISK (${disk_gib} GiB)"
 
 echo
@@ -130,26 +135,26 @@ other_disks="$(lsblk -dpno NAME,TYPE,RM,TRAN -e 7,11 | awk -v r="$ROOT_DISK" -v 
     b == "" && ($3 == "1" || $4 == "usb") { next }
     { n++ } END { print n + 0 }')"
 home_default=s
-(( other_disks > 0 )) && home_default=k
+((other_disks > 0)) && home_default=k
 ask_required HOME_MODE "Home" "$home_default"
 HOME_DEV=""
 case "$HOME_MODE" in
-    k)
-        ask_required HOME_DEV "Existing home partition" "$(blkid -L home 2>/dev/null || true)"
-        HOME_DEV="$(readlink -f "$HOME_DEV" || echo "$HOME_DEV")"
-        [[ -b "$HOME_DEV" ]] || die "$HOME_DEV is not a block device"
-        [[ "$(blkid -o value -s TYPE "$HOME_DEV")" == ext4 ]] || die "$HOME_DEV is not ext4"
-        [[ "$(disk_of "$HOME_DEV")" != "$ROOT_DISK" ]] || die "$HOME_DEV is on the disk that gets wiped"
-        ;;
-    f)
-        ask_required HOME_DISK "Disk for /home (WILL BE WIPED)"
-        HOME_DISK="$(readlink -f "$HOME_DISK" || echo "$HOME_DISK")"
-        [[ -b "$HOME_DISK" && "$(lsblk -dno TYPE "$HOME_DISK")" == disk ]] || die "$HOME_DISK is not a disk"
-        [[ "$HOME_DISK" != "$ROOT_DISK" ]] || die "Pick a different disk than the system disk, or use [s]"
-        [[ "$HOME_DISK" != "$ISO_DISK" ]] || die "$HOME_DISK is the live ISO this runs from"
-        ;;
-    s) ;;
-    *) die "Unknown choice: $HOME_MODE" ;;
+k)
+    ask_required HOME_DEV "Existing home partition" "$(blkid -L home 2>/dev/null || true)"
+    HOME_DEV="$(readlink -f "$HOME_DEV" || echo "$HOME_DEV")"
+    [[ -b "$HOME_DEV" ]] || die "$HOME_DEV is not a block device"
+    [[ "$(blkid -o value -s TYPE "$HOME_DEV")" == ext4 ]] || die "$HOME_DEV is not ext4"
+    [[ "$(disk_of "$HOME_DEV")" != "$ROOT_DISK" ]] || die "$HOME_DEV is on the disk that gets wiped"
+    ;;
+f)
+    ask_required HOME_DISK "Disk for /home (WILL BE WIPED)"
+    HOME_DISK="$(readlink -f "$HOME_DISK" || echo "$HOME_DISK")"
+    [[ -b "$HOME_DISK" && "$(lsblk -dno TYPE "$HOME_DISK")" == disk ]] || die "$HOME_DISK is not a disk"
+    [[ "$HOME_DISK" != "$ROOT_DISK" ]] || die "Pick a different disk than the system disk, or use [s]"
+    [[ "$HOME_DISK" != "$ISO_DISK" ]] || die "$HOME_DISK is the live ISO this runs from"
+    ;;
+s) ;;
+*) die "Unknown choice: $HOME_MODE" ;;
 esac
 
 echo
@@ -181,7 +186,8 @@ echo
 enc_default=n
 ls /sys/class/power_supply/BAT* &>/dev/null && enc_default=y
 ask ENCRYPT "Encrypt the system with LUKS (passphrase at every boot)? [y/n]" "$enc_default"
-ENCRYPT="${ENCRYPT:0:1}"; ENCRYPT="${ENCRYPT,,}"
+ENCRYPT="${ENCRYPT:0:1}"
+ENCRYPT="${ENCRYPT,,}"
 if [[ "$ENCRYPT" == y ]]; then
     ask_password LUKS_PASS "Disk encryption passphrase"
     [[ "$HOME_MODE" == k ]] && warn "The kept home partition stays unencrypted; only new partitions are encrypted"
@@ -192,21 +198,22 @@ echo
 heading "Summary"
 echo "  System disk:  $ROOT_DISK  (wiped: ${ESP_GB} GiB ESP, ${SWAP_GB} GiB swap, btrfs root ${ROOT_GB:-rest}${ROOT_GB:+ GiB})"
 case "$HOME_MODE" in
-    k) echo "  /home:        $HOME_DEV (kept, NOT formatted; a kept ~/dotfiles is $([[ "$PULL_KEPT" =~ ^[Yy] ]] || printf 'not ')fast-forwarded)" ;;
-    f) echo "  /home:        $HOME_DISK (wiped, ext4)" ;;
-    s) echo "  /home:        @home subvolume on the root disk" ;;
+k) echo "  /home:        $HOME_DEV (kept, NOT formatted; a kept ~/dotfiles is $([[ "$PULL_KEPT" =~ ^[Yy] ]] || printf 'not ')fast-forwarded)" ;;
+f) echo "  /home:        $HOME_DISK (wiped, ext4)" ;;
+s) echo "  /home:        @home subvolume on the root disk" ;;
 esac
 echo "  Host/user:    $HOSTNAME_ / $USERNAME   $TIMEZONE  $LOCALE  $KEYMAP"
 if [[ "$ENCRYPT" == y ]]; then
     enc_text="LUKS2 on root"
     [[ "$HOME_MODE" == f ]] && enc_text+=" and the new /home (unlocked by a key file on root)"
-    (( SWAP_GB > 0 )) && enc_text+=", swap with a random key each boot"
+    ((SWAP_GB > 0)) && enc_text+=", swap with a random key each boot"
     echo "  Encryption:   $enc_text"
 else
     echo "  Encryption:   none"
 fi
 echo
-wipe_list="$ROOT_DISK"; [[ "$HOME_MODE" == f ]] && wipe_list+=" $HOME_DISK"
+wipe_list="$ROOT_DISK"
+[[ "$HOME_MODE" == f ]] && wipe_list+=" $HOME_DISK"
 ask CONFIRM "Type ERASE to wipe $wipe_list and install"
 [[ "$CONFIRM" == ERASE ]] || die "Aborted, nothing was changed."
 
@@ -222,7 +229,7 @@ sgdisk --zap-all "$ROOT_DISK"
 sg_args=(-n1:0:+"${ESP_GB}"G -t1:ef00 -c1:EFI)
 n=2
 SWAP_PART=""
-if (( SWAP_GB > 0 )); then
+if ((SWAP_GB > 0)); then
     sg_args+=(-n2:0:+"${SWAP_GB}"G -t2:8200 -c2:swap)
     SWAP_PART="$(part "$ROOT_DISK" 2)"
     n=3
@@ -234,7 +241,8 @@ if ! sgdisk "${sg_args[@]}" "$ROOT_DISK"; then
     sgdisk -p "$ROOT_DISK" || true
     die "sgdisk could not write the partition table: sgdisk ${sg_args[*]} $ROOT_DISK"
 fi
-partprobe "$ROOT_DISK"; udevadm settle
+partprobe "$ROOT_DISK"
+udevadm settle
 ESP="$(part "$ROOT_DISK" 1)"
 ROOT_PART="$(part "$ROOT_DISK" "$n")"
 
@@ -243,7 +251,8 @@ if [[ "$HOME_MODE" == f ]]; then
     wipefs -af "$HOME_DISK"
     sgdisk --zap-all "$HOME_DISK"
     sgdisk -n1:0:0 -t1:8302 -c1:home "$HOME_DISK"
-    partprobe "$HOME_DISK"; udevadm settle
+    partprobe "$HOME_DISK"
+    udevadm settle
     HOME_PART="$(part "$HOME_DISK" 1)"
     HOME_DEV="$HOME_PART"
     if [[ "$ENCRYPT" == y ]]; then
@@ -449,7 +458,7 @@ else
 fi
 
 dotfiles_ok=0
-if (( repo_ok )) && [[ "$RUN_DOTFILES" =~ ^[Yy] ]]; then
+if ((repo_ok)) && [[ "$RUN_DOTFILES" =~ ^[Yy] ]]; then
     info "Running the dotfiles installer in the new system"
     # temporary passwordless sudo: the installer runs unattended as the user
     SUDOERS_TMP=/mnt/etc/sudoers.d/99-bootstrap
@@ -478,9 +487,9 @@ echo
 success "Install finished."
 # the ISO's iwd connection is not carried over; the new system runs NetworkManager
 echo "  Wi-Fi after the first boot: nmcli device wifi connect <ssid> --ask"
-if (( ! repo_ok )); then
+if ((! repo_ok)); then
     echo "  After the first boot: git clone $DOTFILES_REPO ~/dotfiles && cd ~/dotfiles && ./install.sh"
-elif (( ! dotfiles_ok )); then
+elif ((! dotfiles_ok)); then
     echo "  After the first boot: cd ~/dotfiles && ./install.sh"
 fi
 echo "  Then the manual steps in ~/dotfiles/README.md (ssh keys, gh auth, tailscale up, bluetooth)."

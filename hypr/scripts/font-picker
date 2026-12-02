@@ -100,8 +100,14 @@ ui_size() {
 
 apply() {
     local family="$1" size
-    [[ -f "$TYPO" ]] || { notify -u critical "font-picker" "No $TYPO"; exit 1; }
-    has_medium "$family" || { notify -u critical "font-picker" "$family has no Medium weight installed"; exit 1; }
+    [[ -f "$TYPO" ]] || {
+        notify -u critical "font-picker" "No $TYPO"
+        exit 1
+    }
+    has_medium "$family" || {
+        notify -u critical "font-picker" "$family has no Medium weight installed"
+        exit 1
+    }
     sed -i -E "s|^([[:space:]]*ui = )\"[^\"]+\",|\1\"$family\",|" "$TYPO"
     if ! make -C "$THEME_DIR" extras >/dev/null 2>&1; then
         notify -u critical "font-picker" "make extras failed in $THEME_DIR"
@@ -128,7 +134,10 @@ pick() {
             rows+=("<span font_desc=\"$family Medium ${size:-10}\">$family</span>")
         fi
     done
-    (( ${#families[@]} )) || { notify -u critical "font-picker" "No candidate fonts installed: run font-picker --fetch"; exit 1; }
+    ((${#families[@]})) || {
+        notify -u critical "font-picker" "No candidate fonts installed: run font-picker --fetch"
+        exit 1
+    }
     choice="$(printf '%s\n' "${rows[@]}" | rofi -dmenu -i -markup-rows -format i -p font \
         -theme ~/.config/rofi/config.rasi \
         -theme-str 'configuration { eh: 1; show-icons: false; } listview { require-input: false; lines: 8; } element { children: [ element-text ]; } entry { placeholder: "Search fonts"; }')" || exit 0
@@ -137,8 +146,8 @@ pick() {
 }
 
 case "${1:-}" in
-    --fetch) fetch ;;
-    -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
-    "") pick ;;
-    *) apply "$1" ;;
+--fetch) fetch ;;
+-h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
+"") pick ;;
+*) apply "$1" ;;
 esac

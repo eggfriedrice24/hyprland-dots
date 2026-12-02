@@ -132,7 +132,7 @@ migrations_init() {
         mkdir -p "$MIGRATIONS_STATE_DIR"
         : >>"$MIGRATIONS_STATE"
     fi
-    if (( MIGRATIONS_NEW_MACHINE )); then
+    if ((MIGRATIONS_NEW_MACHINE)); then
         migrations_baseline
     fi
 }
@@ -149,7 +149,7 @@ migration_main() {
 # ERR trap: the failure may be deep inside a helper; report the migration line that called it
 migration_stopped() {
     local i line=""
-    for (( i = 1; i < ${#BASH_SOURCE[@]}; i++ )); do
+    for ((i = 1; i < ${#BASH_SOURCE[@]}; i++)); do
         if [[ "${BASH_SOURCE[i]}" == "$MIGRATION_FILE" ]]; then
             line="${BASH_LINENO[i - 1]}"
             break
@@ -185,13 +185,13 @@ migration_exec() {
 migrations_run() {
     MIGRATION_FAILED=""
     # a dry run on a new machine records no baseline, so it has to be remembered here
-    if (( MIGRATIONS_NEW_MACHINE )); then
+    if ((MIGRATIONS_NEW_MACHINE)); then
         success "New machine, nothing to migrate"
         return 0
     fi
     local -a pending
     mapfile -t pending < <(migrations_pending)
-    if (( ${#pending[@]} == 0 )); then
+    if ((${#pending[@]} == 0)); then
         success "No pending migrations"
         return 0
     fi
@@ -349,25 +349,34 @@ migrate_main() {
     source "${DOTFILES_DIR}/install/utils.sh"
 
     local action="run" arg="" profile_flag=""
-    while (( $# )); do
+    while (($#)); do
         case "$1" in
-            --dry-run|-n) DRY_RUN=1 ;;
-            --status) action="status" ;;
-            --baseline) action="baseline" ;;
-            --skip|--rearm|--new)
-                action="${1#--}"
-                [[ -n "${2:-}" ]] || { error "$1 needs an argument"; migrate_usage 1; }
-                arg="$2"
-                shift
-                ;;
-            --profile)
-                [[ -n "${2:-}" ]] || { error "--profile needs a name"; migrate_usage 1; }
-                profile_flag="$2"
-                shift
-                ;;
-            --profile=*) profile_flag="${1#--profile=}" ;;
-            --help|-h) migrate_usage 0 ;;
-            *) error "Unknown option: $1"; migrate_usage 1 ;;
+        --dry-run | -n) DRY_RUN=1 ;;
+        --status) action="status" ;;
+        --baseline) action="baseline" ;;
+        --skip | --rearm | --new)
+            action="${1#--}"
+            [[ -n "${2:-}" ]] || {
+                error "$1 needs an argument"
+                migrate_usage 1
+            }
+            arg="$2"
+            shift
+            ;;
+        --profile)
+            [[ -n "${2:-}" ]] || {
+                error "--profile needs a name"
+                migrate_usage 1
+            }
+            profile_flag="$2"
+            shift
+            ;;
+        --profile=*) profile_flag="${1#--profile=}" ;;
+        --help | -h) migrate_usage 0 ;;
+        *)
+            error "Unknown option: $1"
+            migrate_usage 1
+            ;;
         esac
         shift
     done
@@ -388,53 +397,53 @@ migrate_main() {
     export PATH="$HOME/.local/bin:$PATH"
 
     case "$action" in
-        status)
-            migrations_status
-            ;;
-        new)
-            migration_new "$arg"
-            ;;
-        skip|rearm|baseline)
-            if [[ "$action" != baseline && ! "$arg" =~ ^[0-9]{8}-[0-9]{4}-[a-z0-9-]+$ ]]; then
-                error "Not a migration id: $arg (see --status)"
-                exit 1
-            fi
-            if [[ "$action" == skip && ! -f "$MIGRATIONS_DIR/$arg.sh" ]]; then
-                error "No such migration: $arg"
-                exit 1
-            fi
-            if ! migrations_lock; then
-                error "Another migration run holds ${MIGRATIONS_LOCK/#$HOME/\~}"
-                exit 1
-            fi
-            case "$action" in
-                skip)
-                    # judge the machine first: a new one baselines the others
-                    migrations_init
-                    migration_record "$arg" skipped
-                    [[ "$DRY_RUN" == "1" ]] || success "Recorded as skipped: $arg"
-                    ;;
-                rearm)
-                    migrations_rearm "$arg"
-                    ;;
-                baseline)
-                    migrations_init
-                    migrations_baseline
-                    [[ "$DRY_RUN" == "1" ]] || success "Every migration is recorded"
-                    ;;
-            esac
-            migrations_unlock
-            ;;
-        run)
+    status)
+        migrations_status
+        ;;
+    new)
+        migration_new "$arg"
+        ;;
+    skip | rearm | baseline)
+        if [[ "$action" != baseline && ! "$arg" =~ ^[0-9]{8}-[0-9]{4}-[a-z0-9-]+$ ]]; then
+            error "Not a migration id: $arg (see --status)"
+            exit 1
+        fi
+        if [[ "$action" == skip && ! -f "$MIGRATIONS_DIR/$arg.sh" ]]; then
+            error "No such migration: $arg"
+            exit 1
+        fi
+        if ! migrations_lock; then
+            error "Another migration run holds ${MIGRATIONS_LOCK/#$HOME/\~}"
+            exit 1
+        fi
+        case "$action" in
+        skip)
+            # judge the machine first: a new one baselines the others
             migrations_init
-            local status=0
-            migrations_run || status=1
-            if (( ${#NOTES[@]} )) && [[ -z "${DOTS_NOTES_FILE:-}" ]]; then
-                warn "Before these changes are all in effect:"
-                printf '  - %s\n' "${NOTES[@]}"
-            fi
-            exit "$status"
+            migration_record "$arg" skipped
+            [[ "$DRY_RUN" == "1" ]] || success "Recorded as skipped: $arg"
             ;;
+        rearm)
+            migrations_rearm "$arg"
+            ;;
+        baseline)
+            migrations_init
+            migrations_baseline
+            [[ "$DRY_RUN" == "1" ]] || success "Every migration is recorded"
+            ;;
+        esac
+        migrations_unlock
+        ;;
+    run)
+        migrations_init
+        local status=0
+        migrations_run || status=1
+        if ((${#NOTES[@]})) && [[ -z "${DOTS_NOTES_FILE:-}" ]]; then
+            warn "Before these changes are all in effect:"
+            printf '  - %s\n' "${NOTES[@]}"
+        fi
+        exit "$status"
+        ;;
     esac
 }
 

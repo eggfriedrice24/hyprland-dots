@@ -21,16 +21,16 @@ DOTFILES_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 export DOTFILES_DIR
 DRY_RUN=0
 case "${1:-}" in
-    -n | --dry-run) DRY_RUN=1 ;;
-    -h | --help)
-        awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
-        exit 0
-        ;;
-    "") ;;
-    *)
-        echo "dots-prune: unknown option: $1" >&2
-        exit 2
-        ;;
+-n | --dry-run) DRY_RUN=1 ;;
+-h | --help)
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+    exit 0
+    ;;
+"") ;;
+*)
+    echo "dots-prune: unknown option: $1" >&2
+    exit 2
+    ;;
 esac
 export DRY_RUN
 
@@ -86,7 +86,10 @@ for name in "${!PROVIDES[@]}"; do
     [[ -n "${KNOWN[$name]:-}" ]] && continue
     listed=0
     for provided in ${PROVIDES[$name]}; do
-        [[ -n "${KNOWN[${provided%%[<>=]*}]:-}" ]] && { listed=1; break; }
+        [[ -n "${KNOWN[${provided%%[<>=]*}]:-}" ]] && {
+            listed=1
+            break
+        }
     done
     ((listed)) && continue
     if [[ -n "${REQUIRED[$name]:-}" ]]; then required+=("$name"); else candidates+=("$name"); fi
@@ -128,12 +131,18 @@ if ((DRY_RUN)); then
     exit 0
 fi
 ((${#candidates[@]} + ${#orphans[@]})) || exit 0
-[[ -t 0 && -t 1 ]] || { error "dots-prune is interactive; run it in a terminal"; exit 1; }
+[[ -t 0 && -t 1 ]] || {
+    error "dots-prune is interactive; run it in a terminal"
+    exit 1
+}
 
 # ---------------------------------------------------------------- pick and remove
 removed=()
 if ((${#candidates[@]})); then
-    command -v fzf >/dev/null || { error "fzf is needed to pick packages"; exit 1; }
+    command -v fzf >/dev/null || {
+        error "fzf is needed to pick packages"
+        exit 1
+    }
     mapfile -t picked < <(printf '%s\n' "$table" | fzf --multi --reverse --height=80% \
         --header=$'TAB marks packages to remove, Enter confirms, Esc removes nothing\nthe size is the package alone; +N deps go with it' \
         --preview='pacman -Qi {1}' --preview-window=right,60%,wrap | awk '{ print $1 }' || true)

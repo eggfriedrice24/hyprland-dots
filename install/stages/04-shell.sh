@@ -36,8 +36,8 @@ fsh_plugin="$zinit_home/plugins/zdharma-continuum---fast-syntax-highlighting"
 # stop after the first plugins (VM QA, 2026-11-15; the same command run on its own installs them all),
 # so it runs again, at most three times, until the last plugin to need its theme is there.
 case "${TERM:-}" in
-    "" | dumb | unknown) zinit_term=xterm-256color ;;
-    *) zinit_term="$TERM" ;;
+"" | dumb | unknown) zinit_term=xterm-256color ;;
+*) zinit_term="$TERM" ;;
 esac
 if [[ -d "$fsh_plugin" ]]; then
     success "zinit plugins already installed"
@@ -50,7 +50,7 @@ else
             warn "zsh exited with an error while bootstrapping zinit (pass $zinit_pass)"
         fi
         [[ -d "$fsh_plugin" ]] && break
-        if (( zinit_pass < 3 )); then
+        if ((zinit_pass < 3)); then
             info "Not every zinit plugin is installed yet, running the shell again..."
         fi
     done

@@ -64,25 +64,25 @@ EOF
 parse_args() {
     while (($#)); do
         case "$1" in
-            -n | --dry-run) DRY_RUN=1 ;;
-            -y | --yes) ASSUME_YES=1 ;;
-            --no-pull) DO_PULL=0 ;;
-            --no-packages) DO_PACKAGES=0 ;;
-            --no-converge) DO_CONVERGE=0 ;;
-            --no-snapshot) DO_SNAPSHOT=0 ;;
-            --check) CHECK=1 ;;
-            --prune) DO_PRUNE=1 ;;
-            -v | --verbose) VERBOSE=1 ;;
-            -h | --help) usage 0 ;;
-            --)
-                shift
-                INSTALL_ARGS=("$@")
-                break
-                ;;
-            *)
-                echo "Unknown option: $1" >&2
-                usage 1
-                ;;
+        -n | --dry-run) DRY_RUN=1 ;;
+        -y | --yes) ASSUME_YES=1 ;;
+        --no-pull) DO_PULL=0 ;;
+        --no-packages) DO_PACKAGES=0 ;;
+        --no-converge) DO_CONVERGE=0 ;;
+        --no-snapshot) DO_SNAPSHOT=0 ;;
+        --check) CHECK=1 ;;
+        --prune) DO_PRUNE=1 ;;
+        -v | --verbose) VERBOSE=1 ;;
+        -h | --help) usage 0 ;;
+        --)
+            shift
+            INSTALL_ARGS=("$@")
+            break
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage 1
+            ;;
         esac
         shift
     done
@@ -186,8 +186,8 @@ behind_count() { # commits the checkout is behind its upstream, "?" when unknown
     local dir="$1"
     DRY_RUN=1 DRY_FETCH=1 repo_sync "$dir" "$2" &>/dev/null || true
     case "$REPO_SYNC_STATUS" in
-        current | ahead | would-update | diverged) git -C "$dir" rev-list --count 'HEAD..@{u}' ;;
-        *) echo "?" ;;
+    current | ahead | would-update | diverged) git -C "$dir" rev-list --count 'HEAD..@{u}' ;;
+    *) echo "?" ;;
     esac
 }
 do_check() {
@@ -241,9 +241,9 @@ preflight() {
         local text rc=0
         text="$("$SNAPSHOT_CMD" status 2>/dev/null)" || rc=$?
         case "$rc" in
-            0) if ((DO_SNAPSHOT)); then SNAP_AVAILABLE=1; fi ;;
-            2) die "Not updating: $text" ;;
-            *) if ((DO_SNAPSHOT)); then info "No snapshot around this run: ${text:-dots-snapshot status exited $rc}"; fi ;;
+        0) if ((DO_SNAPSHOT)); then SNAP_AVAILABLE=1; fi ;;
+        2) die "Not updating: $text" ;;
+        *) if ((DO_SNAPSHOT)); then info "No snapshot around this run: ${text:-dots-snapshot status exited $rc}"; fi ;;
         esac
     fi
     ((DRY_RUN)) && return 0
@@ -287,7 +287,7 @@ not_pulled() {
 }
 
 sync_repos() {
-    if ((!DO_PULL)); then
+    if ((! DO_PULL)); then
         info "Skipping the repository sync (--no-pull)"
         return 0
     fi
@@ -370,7 +370,7 @@ aur_reason() {
 }
 
 upgrade_packages() {
-    if ((!DO_PACKAGES)); then
+    if ((! DO_PACKAGES)); then
         info "Skipping package upgrades (--no-packages)"
         return 0
     fi
@@ -456,7 +456,7 @@ upgrade_packages() {
 }
 
 converge() {
-    if ((!DO_CONVERGE)); then
+    if ((! DO_CONVERGE)); then
         info "Skipping install.sh (--no-converge)"
         return 0
     fi
@@ -482,12 +482,12 @@ converge() {
     mapfile -t MIGRATIONS_LEFT < <(pending_migrations)
 
     case "$rc" in
-        0) CONVERGE_RESULT=ok ;;
-        3)
-            CONVERGE_RESULT="ok, a migration is still pending"
-            problem "migration ${MIGRATIONS_LEFT[0]:-?} failed and stays pending (output above); after fixing the cause: ${DOTFILES_DIR/#$HOME/\~}/install/migrate.sh"
-            ;;
-        *) die "install.sh failed (exit $rc); the output above says where. It is idempotent: fix the cause and rerun dots-update." ;;
+    0) CONVERGE_RESULT=ok ;;
+    3)
+        CONVERGE_RESULT="ok, a migration is still pending"
+        problem "migration ${MIGRATIONS_LEFT[0]:-?} failed and stays pending (output above); after fixing the cause: ${DOTFILES_DIR/#$HOME/\~}/install/migrate.sh"
+        ;;
+    *) die "install.sh failed (exit $rc); the output above says where. It is idempotent: fix the cause and rerun dots-update." ;;
     esac
     return 0
 }
@@ -510,17 +510,17 @@ pkg_changes() {
 repo_line() { # repo_line name dir status old new
     local name="$1" dir="$2" status="$3" old="$4" new="$5"
     case "$status" in
-        updated | would-update)
-            if [[ -n "$old" ]]; then
-                printf ' %-10s %s -> %s (%s commit(s)%s)\n' "$name" "${old:0:7}" "${new:0:7}" \
-                    "$(git -C "$dir" rev-list --count "$old..$new")" "$([[ "$status" == would-update ]] && echo ', not pulled in a dry run')"
-                git -C "$dir" log --format='              %h %s' "$old..$new" | head -n 15
-            else
-                printf ' %-10s cloned\n' "$name"
-            fi
-            ;;
-        "") printf ' %-10s not synced (--no-pull)\n' "$name" ;;
-        *) printf ' %-10s %s\n' "$name" "$status" ;;
+    updated | would-update)
+        if [[ -n "$old" ]]; then
+            printf ' %-10s %s -> %s (%s commit(s)%s)\n' "$name" "${old:0:7}" "${new:0:7}" \
+                "$(git -C "$dir" rev-list --count "$old..$new")" "$([[ "$status" == would-update ]] && echo ', not pulled in a dry run')"
+            git -C "$dir" log --format='              %h %s' "$old..$new" | head -n 15
+        else
+            printf ' %-10s cloned\n' "$name"
+        fi
+        ;;
+    "") printf ' %-10s not synced (--no-pull)\n' "$name" ;;
+    *) printf ' %-10s %s\n' "$name" "$status" ;;
     esac
 }
 
@@ -537,10 +537,10 @@ report() {
     if [[ -s "${DOTS_NOTES_FILE:-}" ]]; then
         while IFS=$'\t' read -r kind reason; do
             case "$kind" in
-                reboot) reboot+=("$reason") ;;
-                relogin) relogin+=("$reason") ;;
-                restart) restart+=("$reason") ;;
-                *) todo+=("$reason") ;;
+            reboot) reboot+=("$reason") ;;
+            relogin) relogin+=("$reason") ;;
+            restart) restart+=("$reason") ;;
+            *) todo+=("$reason") ;;
             esac
         done <"$DOTS_NOTES_FILE"
     fi
@@ -606,7 +606,7 @@ report() {
     ((DRY_RUN)) && return 0
     ((${#WARNINGS[@]})) && result=warnings
     local -a keys=("last_run=$(date +%s)" "last_result=$result" "last_log=${LOG_FILE:-}"
-        "prev_dotfiles=${DOTS_OLD:-}" "prev_theme=${THEME_OLD:-}")
+    "prev_dotfiles=${DOTS_OLD:-}" "prev_theme=${THEME_OLD:-}")
     if ((${#reboot[@]})); then keys+=("reboot=1" "reboot_boot_id=$(boot_id)"); fi
     if ((${#relogin[@]})) && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         keys+=("relogin=1" "relogin_session=$HYPRLAND_INSTANCE_SIGNATURE")

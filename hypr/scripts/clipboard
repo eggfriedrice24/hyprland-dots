@@ -42,22 +42,22 @@ while :; do
     status=$?
 
     case $status in
-        0)
-            [[ -n "$selection" ]] && printf '%s\n' "$selection" | cliphist decode | wl-copy
-            exit 0
-            ;;
-        10)
-            [[ -n "$selection" ]] && printf '%s\n' "$selection" | cliphist delete
-            ;;
-        11)
-            if confirm_wipe; then
-                cliphist wipe
-                "${notifycmd[@]}" "Clipboard" "History wiped"
-            fi
-            exit 0
-            ;;
-        *)
-            exit 0
-            ;;
+    0)
+        [[ -n "$selection" ]] && printf '%s\n' "$selection" | cliphist decode | wl-copy
+        exit 0
+        ;;
+    10)
+        [[ -n "$selection" ]] && printf '%s\n' "$selection" | cliphist delete
+        ;;
+    11)
+        if confirm_wipe; then
+            cliphist wipe
+            "${notifycmd[@]}" "Clipboard" "History wiped"
+        fi
+        exit 0
+        ;;
+    *)
+        exit 0
+        ;;
     esac
 done

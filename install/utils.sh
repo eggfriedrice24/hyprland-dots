@@ -14,15 +14,27 @@ _log() {
     [[ -n "${LOG_FILE:-}" ]] && printf '%s %-5s %s\n' "$(date +%H:%M:%S)" "$1" "$2" >>"$LOG_FILE"
     return 0
 }
-info() { printf "${BLUE}[INFO]${NC} %s\n" "$*"; _log INFO "$*"; }
-warn() { printf "${YELLOW}[WARN]${NC} %s\n" "$*"; _log WARN "$*"; }
-error() { printf "${RED}[ERROR]${NC} %s\n" "$*" >&2; _log ERROR "$*"; }
+info() {
+    printf "${BLUE}[INFO]${NC} %s\n" "$*"
+    _log INFO "$*"
+}
+warn() {
+    printf "${YELLOW}[WARN]${NC} %s\n" "$*"
+    _log WARN "$*"
+}
+error() {
+    printf "${RED}[ERROR]${NC} %s\n" "$*" >&2
+    _log ERROR "$*"
+}
 # QUIET=1 keeps the "already done" lines out of the terminal; they still reach the log
 success() {
     [[ "${QUIET:-0}" == "1" ]] || printf "${GREEN}[OK]${NC} %s\n" "$*"
     _log OK "$*"
 }
-dry() { printf "${YELLOW}[DRY-RUN]${NC} %s\n" "$*"; _log DRY "$*"; }
+dry() {
+    printf "${YELLOW}[DRY-RUN]${NC} %s\n" "$*"
+    _log DRY "$*"
+}
 
 # Dry-run wrapper: prints the command if DRY_RUN=1, otherwise executes it.
 # Pipelines cannot be passed directly; wrap them as: run bash -c '... | ...'
@@ -120,7 +132,7 @@ install_package_names() {
     local -a to_install
     mapfile -t to_install < <(missing_packages "$@")
 
-    if (( ${#to_install[@]} == 0 )); then
+    if ((${#to_install[@]} == 0)); then
         success "All ${name} packages already installed"
         return 0
     fi
@@ -163,7 +175,7 @@ install_aur_packages() {
     mapfile -t to_install < <(missing_packages "${pkgs[@]}")
     local pkg
 
-    if (( ${#to_install[@]} == 0 )); then
+    if ((${#to_install[@]} == 0)); then
         success "All ${name} AUR packages already installed"
         return 0
     fi
@@ -242,7 +254,7 @@ install_etc_tree() {
     while IFS= read -r -d '' file; do
         dest="/etc/${file#"$src"/}"
         install_etc_file "$file" "$dest"
-        if (( ETC_FILE_CHANGED )); then
+        if ((ETC_FILE_CHANGED)); then
             ETC_TREE_CHANGED+=("$dest")
         fi
     done < <(find "$src" -type f -print0 | sort -z)
@@ -324,7 +336,7 @@ remove_packages() {
             installed+=("$pkg")
         fi
     done
-    if (( ${#installed[@]} == 0 )); then
+    if ((${#installed[@]} == 0)); then
         success "Already absent: $*"
         return 0
     fi
@@ -450,15 +462,15 @@ repo_sync() {
     counts="$(git -C "$dir" rev-list --left-right --count 'HEAD...@{u}')"
     ahead="${counts%%[[:space:]]*}"
     behind="${counts##*[[:space:]]}"
-    if (( behind == 0 )); then
-        if (( ahead > 0 )); then
+    if ((behind == 0)); then
+        if ((ahead > 0)); then
             REPO_SYNC_STATUS=ahead REPO_SYNC_DETAIL="$ahead unpushed commit(s)"
             info "$name: up to date, $REPO_SYNC_DETAIL"
         else
             REPO_SYNC_STATUS=current
             success "$name: up to date"
         fi
-    elif (( ahead > 0 )); then
+    elif ((ahead > 0)); then
         REPO_SYNC_STATUS=diverged REPO_SYNC_DETAIL="$ahead local and $behind remote commit(s); rebase or merge by hand: git -C $dir pull --rebase"
         warn "$name: diverged, not pulling ($REPO_SYNC_DETAIL)"
     elif [[ "${DRY_RUN:-0}" == "1" ]]; then
@@ -531,7 +543,7 @@ verify_theme() {
         return 1
     fi
     if [[ "${DRY_RUN:-0}" == "1" ]] &&
-        (( $(git -C "$THEME_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0) > 0 )); then
+        (($(git -C "$THEME_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0) > 0)); then
         upstream='@{u}'
         info "Theme repo is behind its upstream; checking the extras as a real run would after the pull"
     fi
@@ -561,7 +573,7 @@ verify_theme() {
             missing=1
         fi
     done < <(git -C "$DOTFILES_DIR" ls-files -s -z 2>/dev/null)
-    if (( missing )); then
+    if ((missing)); then
         error "Theme repo is incomplete or older than the dotfiles expect; update $THEME_DIR (or run 'make extras' there) and retry"
         return 1
     fi

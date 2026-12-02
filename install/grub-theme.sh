@@ -32,19 +32,19 @@ die() {
 mode=install
 out=""
 case "${1:-}" in
-    "") ;;
-    --check) mode=check ;;
-    --force) mode=force ;;
-    --build)
-        mode=build
-        out="${2:-}"
-        [[ -n "$out" ]] || die "--build needs a directory"
-        ;;
-    -h | --help)
-        echo "Usage: $0 [--check|--force|--build DIR]   build the GRUB theme when its inputs changed"
-        exit 0
-        ;;
-    *) die "unknown option: $1" ;;
+"") ;;
+--check) mode=check ;;
+--force) mode=force ;;
+--build)
+    mode=build
+    out="${2:-}"
+    [[ -n "$out" ]] || die "--build needs a directory"
+    ;;
+-h | --help)
+    echo "Usage: $0 [--check|--force|--build DIR]   build the GRUB theme when its inputs changed"
+    exit 0
+    ;;
+*) die "unknown option: $1" ;;
 esac
 
 for cmd in jq fc-match grub-mkfont rsvg-convert; do
@@ -96,9 +96,9 @@ weight_ui="$(jq -r '.typography.weight.ui' "$palette")"
 font_face() {
     local fam="$1" weight="$2" style found
     case "$weight" in
-        100) style=thin ;; 200) style=extralight ;; 300) style=light ;; 500) style=medium ;;
-        600) style=semibold ;; 700) style=bold ;; 800) style=extrabold ;; 900) style=black ;;
-        *) style=regular ;;
+    100) style=thin ;; 200) style=extralight ;; 300) style=light ;; 500) style=medium ;;
+    600) style=semibold ;; 700) style=bold ;; 800) style=extrabold ;; 900) style=black ;;
+    *) style=regular ;;
     esac
     found="$(fc-match -f '%{family[0]}|%{file}|%{index}' "$fam:$style")"
     [[ "${found%%|*}" == "$fam" ]] || die "font $fam is not installed (fc-match gave ${found%%|*})"
@@ -187,14 +187,14 @@ slice() {
     local prefix="$1" x="$2" y="$3" shape="$4" name w h vx vy
     for name in nw n ne w c e sw s se; do
         case "$name" in
-            nw | w | sw) w="$x" vx=0 ;;
-            n | c | s) w=1 vx="$x" ;;
-            *) w="$x" vx=$((x + 1)) ;;
+        nw | w | sw) w="$x" vx=0 ;;
+        n | c | s) w=1 vx="$x" ;;
+        *) w="$x" vx=$((x + 1)) ;;
         esac
         case "$name" in
-            nw | n | ne) h="$y" vy=0 ;;
-            w | c | e) h=1 vy="$y" ;;
-            *) h="$y" vy=$((y + 1)) ;;
+        nw | n | ne) h="$y" vy=0 ;;
+        w | c | e) h=1 vy="$y" ;;
+        *) h="$y" vy=$((y + 1)) ;;
         esac
         printf '<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">%s</svg>' \
             "$w" "$h" "$vx" "$vy" "$w" "$h" "$shape" | rsvg-convert -o "$build/${prefix}_$name.png"

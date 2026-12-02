@@ -7,7 +7,7 @@
 
 snap_rc=0
 snap_reason="$("${DOTFILES_DIR}/bin/dots-snapshot" status 2>/dev/null)" || snap_rc=$?
-if ! has_snapshots || (( snap_rc == 2 )); then
+if ! has_snapshots || ((snap_rc == 2)); then
     info "=== Stage 7: Snapshots: skipped, ${snap_reason:-no snapshot layout here} ==="
     return 0
 fi
@@ -49,7 +49,7 @@ else
             snapper_set+=("$snapper_pair")
         fi
     done
-    if (( ${#snapper_set[@]} )); then
+    if ((${#snapper_set[@]})); then
         info "Setting in snapper config root: ${snapper_set[*]}"
         # --no-dbus: works inside the bootstrap chroot as well, where snapperd cannot run
         run sudo snapper --no-dbus -c root set-config "${snapper_set[@]}"
@@ -89,7 +89,7 @@ elif command -v lsinitcpio &>/dev/null; then
         fi
     done
 fi
-if (( initramfs_rebuild )); then
+if ((initramfs_rebuild)); then
     info "Rebuilding the initramfs images with vfat..."
     run sudo mkinitcpio -P
 else

@@ -25,18 +25,18 @@ start() {
         exit 0
     fi
     case "$1" in
-        screen)
-            mon="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
-            if [[ -z "$mon" ]]; then
-                notify -u critical "Recording failed" "no focused monitor"
-                exit 1
-            fi
-            target=(-o "$mon")
-            ;;
-        area)
-            geo="$(slurp)" || exit 0 # Escape cancels the selection
-            target=(-g "$geo")
-            ;;
+    screen)
+        mon="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+        if [[ -z "$mon" ]]; then
+            notify -u critical "Recording failed" "no focused monitor"
+            exit 1
+        fi
+        target=(-o "$mon")
+        ;;
+    area)
+        geo="$(slurp)" || exit 0 # Escape cancels the selection
+        target=(-g "$geo")
+        ;;
     esac
     dir="$(xdg-user-dir VIDEOS)/Recordings"
     mkdir -p "$dir"
@@ -54,17 +54,17 @@ start() {
 }
 
 case "${1:-}" in
-    screen | area) start "$1" ;;
-    stop) stop ;;
-    toggle)
-        if recording; then
-            stop
-        else
-            start screen
-        fi
-        ;;
-    *)
-        echo "Usage: screenrecord screen | area | stop | toggle"
-        exit 1
-        ;;
+screen | area) start "$1" ;;
+stop) stop ;;
+toggle)
+    if recording; then
+        stop
+    else
+        start screen
+    fi
+    ;;
+*)
+    echo "Usage: screenrecord screen | area | stop | toggle"
+    exit 1
+    ;;
 esac

@@ -20,8 +20,11 @@ usage() {
 }
 
 case $1 in
-    i|d) action=$1 ;;
-    *) usage >&2; exit 2 ;;
+i | d) action=$1 ;;
+*)
+    usage >&2
+    exit 2
+    ;;
 esac
 
 RUNTIME=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
@@ -37,14 +40,14 @@ notify_bri() {
     ico="display-brightness-symbolic"
 
     dunstify -i "$ico" -a "Brightness" -u low \
-      -h string:x-dunst-stack-tag:$tagBri \
-      -h int:value:"$percent" "Brightness: ${percent}%" -r 91191 -t 800
+        -h string:x-dunst-stack-tag:$tagBri \
+        -h int:value:"$percent" "Brightness: ${percent}%" -r 91191 -t 800
 }
 
 notify_error() {
     dunstify -a "Brightness" -u low \
-      -h string:x-dunst-stack-tag:$tagBri \
-      "$1" -r 91191 -t 1200
+        -h string:x-dunst-stack-tag:$tagBri \
+        "$1" -r 91191 -t 1200
 }
 
 focused_monitor() {
@@ -70,26 +73,26 @@ set_backlight() {
     max=$(cat "$BL_DIR/$dev/max_brightness" 2>/dev/null)
     [ -n "$cur" ] && [ -n "$max" ] && [ "$max" -gt 0 ] || return 1
 
-    delta=$(( max * step / 100 ))
+    delta=$((max * step / 100))
     [ "$delta" -lt 1 ] && delta=1
-    floor=$(( max * FLOOR / 100 ))
+    floor=$((max * FLOOR / 100))
     [ "$floor" -lt 1 ] && floor=1
 
     case $2 in
-        i)
-            target=$(( cur + delta ))
-            [ "$target" -gt "$max" ] && target=$max
-            ;;
-        d)
-            target=$(( cur - delta ))
-            [ "$target" -lt "$floor" ] && target=$floor
-            # already below the floor (set elsewhere): never raise on a down press
-            [ "$target" -gt "$cur" ] && target=$cur
-            ;;
+    i)
+        target=$((cur + delta))
+        [ "$target" -gt "$max" ] && target=$max
+        ;;
+    d)
+        target=$((cur - delta))
+        [ "$target" -lt "$floor" ] && target=$floor
+        # already below the floor (set elsewhere): never raise on a down press
+        [ "$target" -gt "$cur" ] && target=$cur
+        ;;
     esac
 
     brightnessctl -q -d "$dev" s "$target"
-    notify_bri $(( 100 * target / max ))
+    notify_bri $((100 * target / max))
 }
 
 # connected state of every DRM connector; a change means monitors were plugged or unplugged
@@ -115,7 +118,7 @@ build_map() {
                 print c, bus
             }
         '
-    } > "$CACHE.$$" && mv -f "$CACHE.$$" "$CACHE"
+    } >"$CACHE.$$" && mv -f "$CACHE.$$" "$CACHE"
 }
 
 cache_valid() {
@@ -128,8 +131,8 @@ lookup_bus() {
 
 ddc_step() {
     case $2 in
-        i) ddcutil -b "$1" --noverify setvcp 10 + "$step" ;;
-        d) ddcutil -b "$1" --noverify setvcp 10 - "$step" ;;
+    i) ddcutil -b "$1" --noverify setvcp 10 + "$step" ;;
+    d) ddcutil -b "$1" --noverify setvcp 10 - "$step" ;;
     esac
 }
 
@@ -177,12 +180,12 @@ monitor=$(focused_monitor)
 backlight=$(backlight_device)
 
 case $monitor in
-    eDP-*|LVDS-*)
-        if [ -n "$backlight" ]; then
-            set_backlight "$backlight" "$action"
-            exit
-        fi
-        ;;
+eDP-* | LVDS-*)
+    if [ -n "$backlight" ]; then
+        set_backlight "$backlight" "$action"
+        exit
+    fi
+    ;;
 esac
 
 if [ -n "$monitor" ]; then

@@ -64,11 +64,26 @@ _say() {
         printf '[%s] %s\n' "$tag" "$*" >&2
     fi
 }
-info() { _say "$BLUE" INFO "$*"; _log INFO "$*"; }
-warn() { _say "$YELLOW" WARN "$*"; _log WARN "$*"; }
-error() { _say "$RED" ERROR "$*"; _log ERROR "$*"; }
-success() { _say "$GREEN" OK "$*"; _log OK "$*"; }
-dry() { _say "$YELLOW" DRY-RUN "$*"; _log DRY "$*"; }
+info() {
+    _say "$BLUE" INFO "$*"
+    _log INFO "$*"
+}
+warn() {
+    _say "$YELLOW" WARN "$*"
+    _log WARN "$*"
+}
+error() {
+    _say "$RED" ERROR "$*"
+    _log ERROR "$*"
+}
+success() {
+    _say "$GREEN" OK "$*"
+    _log OK "$*"
+}
+dry() {
+    _say "$YELLOW" DRY-RUN "$*"
+    _log DRY "$*"
+}
 die() {
     error "$*"
     exit 1
@@ -157,18 +172,18 @@ snapshot_info() {
         tag="${BASH_REMATCH[1]}"
         value="$(xml_unescape "${BASH_REMATCH[2]}")"
         case "$tag" in
-            num) SNAP_NUM="$value" ;;
-            type) SNAP_TYPE="$value" ;;
-            pre_num) SNAP_PRE="$value" ;;
-            date) SNAP_DATE="$value" ;;
-            description) SNAP_DESC="$value" ;;
-            key) key="$value" ;;
-            value)
-                if [[ -n "$key" ]]; then
-                    SNAP_DATA["$key"]="$value"
-                fi
-                key=""
-                ;;
+        num) SNAP_NUM="$value" ;;
+        type) SNAP_TYPE="$value" ;;
+        pre_num) SNAP_PRE="$value" ;;
+        date) SNAP_DATE="$value" ;;
+        description) SNAP_DESC="$value" ;;
+        key) key="$value" ;;
+        value)
+            if [[ -n "$key" ]]; then
+                SNAP_DATA["$key"]="$value"
+            fi
+            key=""
+            ;;
         esac
     done <"$file"
     return 0
@@ -337,14 +352,14 @@ snapshot_number() {
 require_available() {
     availability
     case "$STATUS_CODE" in
-        0) return 0 ;;
-        1)
-            if [[ "${QUIET_NA:-0}" == 1 ]]; then
-                exit 0
-            fi
-            die "No snapshots here: $STATUS_TEXT"
-            ;;
-        *) die "Not now: $STATUS_TEXT" ;;
+    0) return 0 ;;
+    1)
+        if [[ "${QUIET_NA:-0}" == 1 ]]; then
+            exit 0
+        fi
+        die "No snapshots here: $STATUS_TEXT"
+        ;;
+    *) die "Not now: $STATUS_TEXT" ;;
     esac
 }
 
@@ -404,19 +419,19 @@ cmd_discard() {
 cmd_list() {
     local num booted kernels local_date mark
     availability
-    if (( STATUS_CODE == 1 )); then
+    if ((STATUS_CODE == 1)); then
         die "No snapshots here: $STATUS_TEXT"
     fi
     [[ -r "$SNAPSHOTS_DIR" && -x "$SNAPSHOTS_DIR" ]] ||
         die "Cannot read $SNAPSHOTS_DIR (it is root:wheel 750; is $USER in the wheel group?)"
     booted="$(booted_snapshot)"
-    if (( ! LIST_TSV )); then
+    if ((! LIST_TSV)); then
         printf '%5s  %-6s %-16s  %-26s %s\n' '#' type date kernel description
     fi
     while IFS= read -r num; do
         snapshot_info "$SNAPSHOTS_DIR/$num/info.xml" || continue
         kernels="$(snapshot_kernels "$SNAPSHOTS_DIR/$num/snapshot" | paste -sd, -)"
-        if (( LIST_TSV )); then
+        if ((LIST_TSV)); then
             printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$SNAP_NUM" "$SNAP_TYPE" "$SNAP_PRE" "$SNAP_DATE" \
                 "${SNAP_DATA[dots]:-}" "${SNAP_DATA[commit]:-}" "$kernels" "${SNAP_DESC//$'\t'/ }"
             continue
@@ -468,7 +483,7 @@ become_root() {
 
 confirm() {
     local answer
-    (( ASSUME_YES || DRY_RUN )) && return 0
+    ((ASSUME_YES || DRY_RUN)) && return 0
     [[ -t 0 ]] || die "No terminal to ask on; rerun with --yes"
     read -rp "$1 [y/N] " answer
     [[ "$answer" =~ ^[Yy]$ ]]
@@ -516,7 +531,7 @@ open_layout() {
     TOP="$RUN_DIR/top"
     mkdir -p "$TOP"
     mountpoint -q "$TOP" || mount -o subvolid=5 "$dev" "$TOP" || die "Cannot mount the top level of $dev"
-    if (( ISO )); then
+    if ((ISO)); then
         # the installed system's fstab says what its subvolumes are called
         if entry="$(fstab_subvol "$TOP/$ROOT_SUBVOL/etc/fstab" /)"; then
             ROOT_SUBVOL="${entry#* }"
@@ -531,7 +546,7 @@ open_layout() {
     [[ -d "$TOP/$ROOT_SUBVOL" ]] || die "No $ROOT_SUBVOL subvolume on $dev"
     [[ -d "$TOP/$SNAP_SUBVOL" ]] || die "No $SNAP_SUBVOL subvolume on $dev"
 
-    if (( ISO )); then
+    if ((ISO)); then
         if [[ -b "$OPT_ESP" ]]; then
             BOOT="$RUN_DIR/esp"
             mkdir -p "$BOOT"
@@ -575,7 +590,7 @@ build_initramfs() {
     local root="$1" ver="$2" out="$3" image="$4"
     shift 4
     info "Building $image for $ver with the restored root's own mkinitcpio"
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
         dry "chroot $root mkinitcpio -k $ver -g /boot/$image $*"
         return 0
     fi
@@ -610,7 +625,7 @@ carry_over() {
 write_kv() {
     local file="$1"
     shift
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
         dry "write $file: $*"
         return 0
     fi
@@ -620,7 +635,7 @@ write_kv() {
 # record STATE KEY=VALUE...: the caller's $DOTS_STATE_DIR/last-rollback, owned by the caller
 record() {
     local dir="${DOTS_STATE_DIR:-}" owner="${DOTS_SNAPSHOT_OWNER:-}" file
-    (( ISO || DRY_RUN )) && return 0
+    ((ISO || DRY_RUN)) && return 0
     [[ -n "$dir" && -n "$owner" ]] || return 0
     file="$dir/last-rollback"
     if [[ ! -d "$dir" ]] && ! { mkdir -p "$dir" && chown "$owner" "$dir"; }; then
@@ -634,7 +649,7 @@ record() {
 }
 
 mark_pending() {
-    (( ISO || DRY_RUN )) && return 0
+    ((ISO || DRY_RUN)) && return 0
     printf '%s\n' "$*" >"$RUN_DIR/pending"
 }
 
@@ -654,7 +669,7 @@ migrations_after() {
     for id in "${!last_state[@]}"; do
         [[ "${last_state[$id]}" == applied ]] || continue
         epoch="$(date -d "${last_time[$id]}" +%s 2>/dev/null)" || continue
-        if (( epoch > since )); then
+        if ((epoch > since)); then
             printf '%s\n' "$id"
         fi
     done | sort
@@ -662,11 +677,11 @@ migrations_after() {
 
 offer_reboot() {
     local answer
-    if (( ISO )); then
+    if ((ISO)); then
         info "Reboot into the installed system when you are done here"
-    elif (( DRY_RUN )); then
+    elif ((DRY_RUN)); then
         return 0
-    elif (( ASSUME_YES )) || [[ ! -t 0 ]]; then
+    elif ((ASSUME_YES)) || [[ ! -t 0 ]]; then
         info "Reboot to finish: systemctl reboot"
     else
         read -rp "Reboot now? [y/N] " answer
@@ -697,7 +712,7 @@ rollback_exit() {
     local status="$1" name
     trap - EXIT ERR
     set +e
-    if (( status != 0 )) && [[ "$PHASE" == staging || "$PHASE" == swap ]]; then
+    if ((status != 0)) && [[ "$PHASE" == staging || "$PHASE" == swap ]]; then
         error "Rollback stopped (exit $status); putting everything back"
         for name in "${MOVED_IN[@]}"; do
             rm -f -- "$BOOT/$name" || error "Remove by hand: $BOOT/$name"
@@ -709,10 +724,10 @@ rollback_exit() {
             rm -f -- "$BACKUP/info"
             rmdir -- "$BACKUP" 2>/dev/null
         fi
-        if (( ROOT_IN )); then
+        if ((ROOT_IN)); then
             mv -- "$TOP/$ROOT_SUBVOL" "$NEW" || error "Rename by hand (top level of the btrfs device): $ROOT_SUBVOL -> ${NEW##*/}"
         fi
-        if (( ROOT_OUT )); then
+        if ((ROOT_OUT)); then
             mv -- "$TOP/$BROKEN" "$TOP/$ROOT_SUBVOL" || error "Rename by hand (top level of the btrfs device): $BROKEN -> $ROOT_SUBVOL"
         fi
         if [[ -n "$NEW" && -d "$NEW" ]]; then
@@ -746,25 +761,25 @@ cmd_rollback() {
     src="$snaps/$num/snapshot"
     [[ -d "$src/usr/lib" ]] || die "Snapshot #$num has no root tree at $src"
     mapfile -t kernels < <(snapshot_kernels "$src")
-    (( ${#kernels[@]} )) || die "Snapshot #$num has no kernel under /usr/lib/modules, nothing could boot it"
+    ((${#kernels[@]})) || die "Snapshot #$num has no kernel under /usr/lib/modules, nothing could boot it"
 
     # the ESP holds the current kernels while the snapshot's are staged next to them
     for entry in "${kernels[@]}"; do
         pkgbase="${entry%% *}" ver="${entry#* }"
         size="$(stat -c %s "$src/usr/lib/modules/$ver/vmlinuz")"
-        need=$(( need + size ))
+        need=$((need + size))
         if [[ -f "$BOOT/initramfs-$pkgbase.img" ]]; then
-            need=$(( need + $(stat -c %s "$BOOT/initramfs-$pkgbase.img") ))
+            need=$((need + $(stat -c %s "$BOOT/initramfs-$pkgbase.img")))
         else
-            need=$(( need + 96 * 1024 * 1024 ))
+            need=$((need + 96 * 1024 * 1024))
         fi
         if [[ -f "$BOOT/initramfs-$pkgbase-fallback.img" ]]; then
-            need=$(( need + $(stat -c %s "$BOOT/initramfs-$pkgbase-fallback.img") ))
+            need=$((need + $(stat -c %s "$BOOT/initramfs-$pkgbase-fallback.img")))
         fi
     done
     avail="$(df --output=avail -B1 "$BOOT" | tail -n1)"
-    if (( avail < need + 16 * 1024 * 1024 )); then
-        die "The ESP has $(( avail / 1048576 )) MiB free, the snapshot's kernel needs about $(( need / 1048576 + 16 )) MiB; delete old kernels (*.old) or run dots-snapshot cleanup"
+    if ((avail < need + 16 * 1024 * 1024)); then
+        die "The ESP has $((avail / 1048576)) MiB free, the snapshot's kernel needs about $((need / 1048576 + 16)) MiB; delete old kernels (*.old) or run dots-snapshot cleanup"
     fi
 
     info "Roll back to snapshot #$num ($s_type, $(date -d "$s_date UTC" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$s_date")): $s_desc"
@@ -821,7 +836,10 @@ cmd_rollback() {
         [[ -n "$pkgbase" && -z "${seen[$pkgbase]:-}" ]] || continue
         seen["$pkgbase"]=1
         names+=("vmlinuz-$pkgbase" "initramfs-$pkgbase.img" "initramfs-$pkgbase-fallback.img")
-    done < <(boot_pkgbases "$BOOT"; printf '%s\n' "${kernels[@]%% *}")
+    done < <(
+        boot_pkgbases "$BOOT"
+        printf '%s\n' "${kernels[@]%% *}"
+    )
     run mkdir -p -- "$BACKUP"
     info "Swapping the kernel on the ESP (the replaced files go to ${BACKUP#"$BOOT"/})"
     for name in "${names[@]}"; do
@@ -842,7 +860,7 @@ cmd_rollback() {
 
     mark_pending "rollback to snapshot #$num"
     record rolled-back "snapshot=$num" "snapshot_date=$s_date" "broken=$BROKEN" "backup=$BACKUP" "commit=$s_commit"
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
         info "Dry run: nothing was changed"
         return 0
     fi
@@ -853,11 +871,11 @@ cmd_rollback() {
     if [[ "$(boot_pkgbases "$BOOT" | sort | paste -sd' ')" != "$(printf '%s\n' "${MOVED_OUT[@]}" | sed -n 's/^vmlinuz-//p' | sort | paste -sd' ')" ]]; then
         warn "The restored root has other kernel packages than before; after the reboot run: sudo grub-mkconfig -o /boot/grub/grub.cfg"
     fi
-    if (( ISO )); then
+    if ((ISO)); then
         info "Migrations applied after the snapshot are recorded in your home; after the boot check: install/migrate.sh --status"
     else
         mapfile -t applied < <(migrations_after "$s_date")
-        if (( ${#applied[@]} )); then
+        if ((${#applied[@]})); then
             warn "Migrations applied after this snapshot are undone in the system but still recorded as applied:"
             for name in "${applied[@]}"; do
                 printf '  %s/install/migrate.sh --rearm %s\n' "$DOTFILES_DIR" "$name" >&2
@@ -918,7 +936,7 @@ cmd_undo() {
 
     mark_pending "undo of the rollback to snapshot #$snapshot"
     record undone "snapshot=$snapshot" "broken=$undone"
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
         info "Dry run: nothing was changed"
         return 0
     fi
@@ -947,7 +965,7 @@ cmd_cleanup() {
             dirs+=("$path")
         fi
     done
-    if (( ${#subvols[@]} + ${#dirs[@]} == 0 )); then
+    if ((${#subvols[@]} + ${#dirs[@]} == 0)); then
         success "Nothing to clean up"
         return 0
     fi
@@ -968,7 +986,7 @@ cmd_cleanup() {
     for path in "${dirs[@]}"; do
         run rm -rf -- "$path"
     done
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
         info "Dry run: nothing was deleted"
     else
         success "Cleaned up"
@@ -983,56 +1001,73 @@ main() {
     local cmd=""
     local -a args=()
     LIST_TSV=0
-    while (( $# )); do
+    while (($#)); do
         case "$1" in
-            -n|--dry-run) DRY_RUN=1 ;;
-            -y|--yes) ASSUME_YES=1 ;;
-            --device|--esp)
-                [[ -n "${2:-}" ]] || die "$1 needs a value"
-                if [[ "$1" == --device ]]; then OPT_DEVICE="$2"; else OPT_ESP="$2"; fi
-                shift
-                ;;
-            --device=*) OPT_DEVICE="${1#--device=}" ;;
-            --esp=*) OPT_ESP="${1#--esp=}" ;;
-            --userdata)
-                [[ "${2:-}" =~ ^[A-Za-z0-9_]+=[A-Za-z0-9_.:/@+-]+$ ]] ||
-                    die "--userdata needs KEY=VALUE (letters, digits and _.:/@+- only, no commas)"
-                local key="${2%%=*}"
-                [[ -n "${EXTRA_USERDATA[$key]+set}" ]] || EXTRA_USERDATA_KEYS+=("$key")
-                EXTRA_USERDATA["$key"]="${2#*=}"
-                shift
-                ;;
-            --userdata=*) set -- --userdata "${1#--userdata=}" "${@:2}"; continue ;;
-            --tsv) LIST_TSV=1 ;;
-            -h|--help) usage; exit 0 ;;
-            -*) error "Unknown option: $1"; usage >&2; exit 1 ;;
-            *)
-                if [[ -z "$cmd" ]]; then
-                    cmd="$1"
-                else
-                    args+=("$1")
-                fi
-                ;;
+        -n | --dry-run) DRY_RUN=1 ;;
+        -y | --yes) ASSUME_YES=1 ;;
+        --device | --esp)
+            [[ -n "${2:-}" ]] || die "$1 needs a value"
+            if [[ "$1" == --device ]]; then OPT_DEVICE="$2"; else OPT_ESP="$2"; fi
+            shift
+            ;;
+        --device=*) OPT_DEVICE="${1#--device=}" ;;
+        --esp=*) OPT_ESP="${1#--esp=}" ;;
+        --userdata)
+            [[ "${2:-}" =~ ^[A-Za-z0-9_]+=[A-Za-z0-9_.:/@+-]+$ ]] ||
+                die "--userdata needs KEY=VALUE (letters, digits and _.:/@+- only, no commas)"
+            local key="${2%%=*}"
+            [[ -n "${EXTRA_USERDATA[$key]+set}" ]] || EXTRA_USERDATA_KEYS+=("$key")
+            EXTRA_USERDATA["$key"]="${2#*=}"
+            shift
+            ;;
+        --userdata=*)
+            set -- --userdata "${1#--userdata=}" "${@:2}"
+            continue
+            ;;
+        --tsv) LIST_TSV=1 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        -*)
+            error "Unknown option: $1"
+            usage >&2
+            exit 1
+            ;;
+        *)
+            if [[ -z "$cmd" ]]; then
+                cmd="$1"
+            else
+                args+=("$1")
+            fi
+            ;;
         esac
         shift
     done
 
     case "$cmd" in
-        status)
-            availability
-            printf '%s\n' "$STATUS_TEXT"
-            exit "$STATUS_CODE"
-            ;;
-        pre) cmd_pre "${args[@]}" ;;
-        post) cmd_post "${args[@]}" ;;
-        discard) cmd_discard "${args[@]}" ;;
-        create) cmd_create "${args[@]}" ;;
-        list) cmd_list ;;
-        rollback) cmd_rollback "${args[@]}" ;;
-        undo) cmd_undo ;;
-        cleanup) cmd_cleanup ;;
-        "") usage >&2; exit 1 ;;
-        *) error "Unknown command: $cmd"; usage >&2; exit 1 ;;
+    status)
+        availability
+        printf '%s\n' "$STATUS_TEXT"
+        exit "$STATUS_CODE"
+        ;;
+    pre) cmd_pre "${args[@]}" ;;
+    post) cmd_post "${args[@]}" ;;
+    discard) cmd_discard "${args[@]}" ;;
+    create) cmd_create "${args[@]}" ;;
+    list) cmd_list ;;
+    rollback) cmd_rollback "${args[@]}" ;;
+    undo) cmd_undo ;;
+    cleanup) cmd_cleanup ;;
+    "")
+        usage >&2
+        exit 1
+        ;;
+    *)
+        error "Unknown command: $cmd"
+        usage >&2
+        exit 1
+        ;;
     esac
 }
 

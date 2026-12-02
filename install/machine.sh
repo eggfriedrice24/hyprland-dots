@@ -18,7 +18,7 @@ PS_DIR="${PS_DIR:-/sys/class/power_supply}"
 dmi_field() {
     local value=""
     if [[ -r "$DMI_DIR/$1" ]]; then
-        IFS= read -r value < "$DMI_DIR/$1" || true
+        IFS= read -r value <"$DMI_DIR/$1" || true
     fi
     value="${value#"${value%%[![:space:]]*}"}"
     value="${value%"${value##*[![:space:]]}"}"
@@ -49,7 +49,7 @@ list_profiles() {
 # first_line FILE: FILE's first line with all whitespace removed (a profile name: the pin, extends)
 first_line() {
     local line=""
-    IFS= read -r line < "$1" || true
+    IFS= read -r line <"$1" || true
     printf '%s' "${line//[[:space:]]/}"
 }
 
@@ -57,7 +57,7 @@ first_line() {
 profile_layers() {
     local name="$1" base depth=0
     local -a layers=()
-    while [[ -n "$name" ]] && (( depth < 4 )); do
+    while [[ -n "$name" ]] && ((depth < 4)); do
         layers=("$name" "${layers[@]}")
         base=""
         if [[ -r "$MACHINES_DIR/$name/extends" ]]; then
@@ -97,7 +97,7 @@ detect_profile() {
                 echo "$name dmi"
                 return 0
             fi
-        done < "$MACHINES_DIR/index"
+        done <"$MACHINES_DIR/index"
     fi
     if has_battery; then
         echo "laptop battery"

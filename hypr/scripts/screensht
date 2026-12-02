@@ -24,10 +24,10 @@ main() {
 }
 
 case "${1:-}" in
-    full) main output "Full screenshot saved and copied to clipboard" ;;
-    area) main area "Area screenshot saved and copied to clipboard" ;;
-    *)
-        echo "Usage: screensht full | area"
-        exit 1
-        ;;
+full) main output "Full screenshot saved and copied to clipboard" ;;
+area) main area "Area screenshot saved and copied to clipboard" ;;
+*)
+    echo "Usage: screensht full | area"
+    exit 1
+    ;;
 esac

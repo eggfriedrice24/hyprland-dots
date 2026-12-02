@@ -23,7 +23,7 @@ for pair in rust:rustup jack2:pipewire-jack pulseaudio:pipewire-pulse; do
         replacements+=("${pair##*:}")
     fi
 done
-if (( ${#conflicting[@]} )); then
+if ((${#conflicting[@]})); then
     conflict_cmd="sudo pacman -S ${replacements[*]}"
     if [[ "${DRY_RUN:-0}" == "1" ]]; then
         warn "${conflicting[*]} conflict with ${replacements[*]}; a real run stops here until you run: $conflict_cmd"
@@ -63,19 +63,19 @@ detect_hardware_packages() {
         [[ "$class" == 0x03* ]] || continue # display controllers only
         vendor="$(<"$dev/vendor")"
         case "$vendor" in
-            0x1002) pkgs+=(vulkan-radeon lib32-vulkan-radeon) ;;
-            0x8086) pkgs+=(vulkan-intel lib32-vulkan-intel) ;;
-            0x10de) pkgs+=(nvidia-utils lib32-nvidia-utils) ;;
+        0x1002) pkgs+=(vulkan-radeon lib32-vulkan-radeon) ;;
+        0x8086) pkgs+=(vulkan-intel lib32-vulkan-intel) ;;
+        0x10de) pkgs+=(nvidia-utils lib32-nvidia-utils) ;;
         esac
     done
 
-    if (( ${#pkgs[@]} )); then
+    if ((${#pkgs[@]})); then
         printf '%s\n' "${pkgs[@]}" | sort -u
     fi
 }
 
 mapfile -t hardware_pkgs < <(detect_hardware_packages)
-if (( ${#hardware_pkgs[@]} )); then
+if ((${#hardware_pkgs[@]})); then
     [[ "${QUIET:-0}" == "1" ]] || info "Detected hardware packages: ${hardware_pkgs[*]}"
     install_package_names hardware "${hardware_pkgs[@]}"
 else

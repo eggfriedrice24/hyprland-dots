@@ -37,7 +37,7 @@ declare -A palette=()
 while read -r hex; do
     palette[${hex,,}]=1
 done < <(grep -oE '#[0-9A-Fa-f]{6}\b' "$PALETTE_JSON" | cut -c2-)
-if (( ${#palette[@]} == 0 )); then
+if ((${#palette[@]} == 0)); then
     echo "lint-colors: no colours found in $PALETTE_JSON" >&2
     exit 2
 fi
@@ -56,7 +56,7 @@ allow_mode() {
 }
 
 files=()
-if (( $# )); then
+if (($#)); then
     files=("$@")
 else
     while IFS= read -r -d '' f; do
@@ -68,9 +68,12 @@ else
         matched=0
         for f in "${files[@]}"; do
             # shellcheck disable=SC2053 # the allowlist path is a glob
-            [[ ${f#"$DOTFILES_DIR"/} == $glob ]] && { matched=1; break; }
+            [[ ${f#"$DOTFILES_DIR"/} == $glob ]] && {
+                matched=1
+                break
+            }
         done
-        (( matched )) || echo "lint-colors: note: allowlist entry '$glob' matches no tracked file, drop it" >&2
+        ((matched)) || echo "lint-colors: note: allowlist entry '$glob' matches no tracked file, drop it" >&2
     done
 fi
 
@@ -108,7 +111,7 @@ for f in "${files[@]}"; do
     done < <(grep -IonE "$COLOR_RE" -- "$f" || true)
 done
 
-if (( found )); then
+if ((found)); then
     echo "lint-colors: colour literals outside the palette found" >&2
     exit 1
 fi

@@ -37,24 +37,30 @@ usage() {
     exit "${1:-0}"
 }
 
-while (( $# )); do
+while (($#)); do
     case "$1" in
-        --dry-run) DRY_RUN=1 ;;
-        --yes|-y)  ASSUME_YES=1 ;;
-        --profile)
-            [[ -n "${2:-}" ]] || { echo "--profile needs a name" >&2; usage 1; }
-            PROFILE_FLAG="$2"
-            shift
-            ;;
-        --profile=*) PROFILE_FLAG="${1#--profile=}" ;;
-        --laptop)  PROFILE_FLAG="laptop" ;;
-        --desktop) PROFILE_FLAG="desktop" ;;
-        --print-profile) PRINT_PROFILE=1 ;;
-        --no-upgrade) NO_UPGRADE=1 ;;
-        --skip=*) SKIP_STAGES="${SKIP_STAGES:+$SKIP_STAGES,}${1#--skip=}" ;;
-        --quiet|-q) QUIET=1 ;;
-        --help|-h) usage 0 ;;
-        *) echo "Unknown option: $1" >&2; usage 1 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --yes | -y) ASSUME_YES=1 ;;
+    --profile)
+        [[ -n "${2:-}" ]] || {
+            echo "--profile needs a name" >&2
+            usage 1
+        }
+        PROFILE_FLAG="$2"
+        shift
+        ;;
+    --profile=*) PROFILE_FLAG="${1#--profile=}" ;;
+    --laptop) PROFILE_FLAG="laptop" ;;
+    --desktop) PROFILE_FLAG="desktop" ;;
+    --print-profile) PRINT_PROFILE=1 ;;
+    --no-upgrade) NO_UPGRADE=1 ;;
+    --skip=*) SKIP_STAGES="${SKIP_STAGES:+$SKIP_STAGES,}${1#--skip=}" ;;
+    --quiet | -q) QUIET=1 ;;
+    --help | -h) usage 0 ;;
+    *)
+        echo "Unknown option: $1" >&2
+        usage 1
+        ;;
     esac
     shift
 done
@@ -102,7 +108,7 @@ fi
 # Subshells stay quiet: a failure that matters fails the parent command too and is reported there,
 # while one inside a process substitution (`< <(find ...)`) never stops the install.
 on_error() {
-    if (( BASH_SUBSHELL > 0 )); then
+    if ((BASH_SUBSHELL > 0)); then
         return 0
     fi
     local status="$1" line="$2" cmd="$3"
@@ -152,14 +158,17 @@ if [[ "$QUIET" -eq 0 ]]; then
     printf "  │  Profile:  %-16s │\n" "$PROFILE"
     printf "  │  Found by: %-16s │\n" "$PROFILE_SOURCE"
     printf "  │  Path:     %-16s │\n" "$DISPLAY_DIR"
-    printf "  │  Dry run:  %-16s │\n" "$( [[ $DRY_RUN -eq 1 ]] && echo 'yes' || echo 'no' )"
+    printf "  │  Dry run:  %-16s │\n" "$([[ $DRY_RUN -eq 1 ]] && echo 'yes' || echo 'no')"
     echo "  └─────────────────────────────┘"
     echo
 fi
 
 if [[ "$DRY_RUN" -eq 0 && "$ASSUME_YES" -eq 0 ]]; then
     read -rp "Continue? [y/N] " confirm
-    [[ "$confirm" =~ ^[Yy]$ ]] || { info "Aborted."; exit 0; }
+    [[ "$confirm" =~ ^[Yy]$ ]] || {
+        info "Aborted."
+        exit 0
+    }
 fi
 
 # A real run keeps its own log unless a caller (dots-update) passed one in; a dry run writes nothing
@@ -184,7 +193,7 @@ if [[ "$PROFILE_SOURCE" == "flag" || "$PROFILE_SOURCE" == "pinned" ]]; then
         info "Using profile ${PROFILE} (${PROFILE_SOURCE}). Detection says ${detected_profile}."
     fi
 fi
-if (( ${#PROFILE_LAYERS[@]} > 1 && ! QUIET )); then
+if ((${#PROFILE_LAYERS[@]} > 1 && ! QUIET)); then
     info "Profile layers, base first: ${PROFILE_LAYERS[*]}"
 fi
 
@@ -204,7 +213,7 @@ elif [[ -n "$PROFILE_FLAG" && "$current_pin" != "$PROFILE" ]]; then
         dry "write '${PROFILE}' to ${PROFILE_PIN}"
     else
         mkdir -p "$(dirname "$PROFILE_PIN")"
-        printf '%s\n' "$PROFILE" > "$PROFILE_PIN"
+        printf '%s\n' "$PROFILE" >"$PROFILE_PIN"
     fi
 fi
 

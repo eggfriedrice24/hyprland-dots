@@ -13,9 +13,9 @@ for tree in "${etc_trees[@]}"; do
     install_etc_tree "$tree"
     for changed in ${ETC_TREE_CHANGED[@]+"${ETC_TREE_CHANGED[@]}"}; do
         case "$changed" in
-            /etc/modprobe.d/*) note reboot "kernel module options changed ($changed)" ;;
-            /etc/ssh/sshd_config.d/*) note restart "sshd, for $changed: sudo systemctl restart sshd" ;;
-            /etc/systemd/logind.conf.d/*) note reboot "logind reads the lid setting at boot ($changed)" ;;
+        /etc/modprobe.d/*) note reboot "kernel module options changed ($changed)" ;;
+        /etc/ssh/sshd_config.d/*) note restart "sshd, for $changed: sudo systemctl restart sshd" ;;
+        /etc/systemd/logind.conf.d/*) note reboot "logind reads the lid setting at boot ($changed)" ;;
         esac
     done
 done
@@ -23,7 +23,7 @@ done
 # zram swap
 if has_pkg zram-generator; then
     install_etc_file "$etc_src/systemd/zram-generator.conf" /etc/systemd/zram-generator.conf
-    if (( ETC_FILE_CHANGED )); then
+    if ((ETC_FILE_CHANGED)); then
         note reboot "the zram swap device is sized at boot (/etc/systemd/zram-generator.conf changed)"
     fi
 fi
@@ -99,7 +99,7 @@ grub_add_param() {
     fi
 
     local new="${kept[*]}" escaped
-    if (( ${#replaced[@]} )); then
+    if ((${#replaced[@]})); then
         info "Replacing ${replaced[*]} with $param in GRUB $var"
     else
         info "Adding $param to GRUB $var"
@@ -143,7 +143,7 @@ for list in "${grub_lists[@]}"; do
             continue
         fi
         kernel_param "$grub_var" "$grub_param" ${grub_key:+"$grub_key"}
-    done < "$list"
+    done <"$list"
 done
 
 if [[ -f "$grub_file" ]]; then
@@ -163,23 +163,23 @@ if [[ -f "$grub_file" ]]; then
     grub_theme_status=0
     grub_theme_out="$(THEME_DIR="$THEME_DIR" "${DOTFILES_DIR}/install/grub-theme.sh" --check 2>&1)" || grub_theme_status=$?
     case "$grub_theme_status" in
-        0) success "GRUB theme is current" ;;
-        1)
-            info "Building the GRUB theme (${grub_theme_out#grub-theme: })..."
-            if try "GRUB theme" env THEME_DIR="$THEME_DIR" "${DOTFILES_DIR}/install/grub-theme.sh"; then
-                grub_theme_changed=1
-            fi
-            ;;
-        *)
-            if [[ "${DRY_RUN:-0}" == "1" ]]; then
-                dry "install/grub-theme.sh once its tools and the theme repo are in place"
-            else
-                warn "${grub_theme_out:-install/grub-theme.sh --check failed}, GRUB theme not built"
-            fi
-            ;;
+    0) success "GRUB theme is current" ;;
+    1)
+        info "Building the GRUB theme (${grub_theme_out#grub-theme: })..."
+        if try "GRUB theme" env THEME_DIR="$THEME_DIR" "${DOTFILES_DIR}/install/grub-theme.sh"; then
+            grub_theme_changed=1
+        fi
+        ;;
+    *)
+        if [[ "${DRY_RUN:-0}" == "1" ]]; then
+            dry "install/grub-theme.sh once its tools and the theme repo are in place"
+        else
+            warn "${grub_theme_out:-install/grub-theme.sh --check failed}, GRUB theme not built"
+        fi
+        ;;
     esac
     install_etc_file "$etc_src/grub.d/01_eggfriedrice" /etc/grub.d/01_eggfriedrice 755
-    if (( ETC_FILE_CHANGED )); then
+    if ((ETC_FILE_CHANGED)); then
         grub_theme_changed=1
     fi
     if grep -qxF "GRUB_THEME=\"$grub_theme\"" "$grub_file"; then
@@ -197,11 +197,11 @@ if [[ -f "$grub_file" ]]; then
         warn "GRUB_TERMINAL_OUTPUT=console in $grub_file hides the theme; comment it out for gfxterm"
     fi
 
-    if (( grub_changed || grub_theme_changed )); then
+    if ((grub_changed || grub_theme_changed)); then
         if command -v grub-mkconfig &>/dev/null; then
             info "Regenerating grub.cfg..."
             run sudo grub-mkconfig -o /boot/grub/grub.cfg
-            if (( grub_changed )); then
+            if ((grub_changed)); then
                 note reboot "the kernel command line changed"
             fi
         else
