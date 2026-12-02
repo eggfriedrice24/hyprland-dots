@@ -172,6 +172,9 @@ function M.add(specs)
 
 	-- a failed clone makes vim.pack.add raise; the rest of the config must still load
 	local ok, err = pcall(vim.pack.add, pack_specs, {
+		-- the list is tracked config: installing what it names needs no question (and a headless
+		-- install in stage 9 could not answer one)
+		confirm = false,
 		load = function(plugin)
 			local name = plugin.spec.name
 			paths[name] = plugin.path

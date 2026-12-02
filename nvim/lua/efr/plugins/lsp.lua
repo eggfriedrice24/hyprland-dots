@@ -1,8 +1,8 @@
 local pack = require("efr.pack")
 
--- Mason's tools: shared with the old config until nvim-next replaces it (one download, not two).
+-- Mason's tools (nvim.old reaches the same dir through a link: one download, not two).
 -- Their bin/ goes on PATH here, so mason.nvim itself only loads for :Mason or to install.
-local mason_root = (vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")) .. "/nvim/mason"
+local mason_root = vim.fn.stdpath("data") .. "/mason"
 vim.env.MASON = mason_root
 vim.env.PATH = mason_root .. "/bin:" .. vim.env.PATH
 
@@ -71,11 +71,15 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
 	end,
 })
 
--- tools missing from Mason (a new machine, or one added to efr/tools.lua) install once the UI is up
+-- tools missing from Mason (a new machine, or one added to efr/tools.lua) install once the UI is up;
+-- a headless run (installer stage 9) installs them with MasonToolsInstallSync instead
 vim.api.nvim_create_autocmd("VimEnter", {
 	group = group,
 	once = true,
 	callback = function()
+		if #vim.api.nvim_list_uis() == 0 then
+			return
+		end
 		vim.schedule(function()
 			local missing = vim.tbl_filter(function(name)
 				return not vim.uv.fs_stat(mason_root .. "/packages/" .. name)
