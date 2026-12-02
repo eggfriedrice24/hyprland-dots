@@ -19,8 +19,10 @@ return {
 			doc = { privateName = { "^_" } },
 			type = { castNumberToInteger = true },
 			diagnostics = {
-				disable = { "incomplete-signature-doc", "trailing-space" },
-				globals = { "vim" },
+				-- no-unknown flags every value of a plugin that loads lazily: their types are not in the library
+				disable = { "incomplete-signature-doc", "trailing-space", "no-unknown" },
+				-- vim, and the globals of plugins that load lazily (outside the library)
+				globals = { "vim", "Snacks", "MiniIcons" },
 				groupSeverity = { strong = "Warning", strict = "Warning" },
 				groupFileStatus = {
 					ambiguity = "Opened",
