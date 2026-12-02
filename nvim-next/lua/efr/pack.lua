@@ -88,14 +88,19 @@ end
 --- for that event (and only those), so it sees the moment that loaded it. Handlers are called one
 --- by one: many plugins (blink.cmp among them) register theirs without a group. Handlers that
 --- report no id (some Vimscript ones) cannot be told apart and are not replayed.
+--- With `cond`, only an event it accepts loads the plugin.
 ---@param events string[]
 ---@param name string
-function M.on(events, name)
+---@param cond? fun(ev: vim.api.keyset.create_autocmd.callback_args): boolean
+function M.on(events, name, cond)
 	local group = vim.api.nvim_create_augroup("efr.pack." .. name, { clear = true })
 	vim.api.nvim_create_autocmd(events, {
 		group = group,
-		once = true,
+		nested = true,
 		callback = function(ev)
+			if cond and not cond(ev) then
+				return
+			end
 			pcall(vim.api.nvim_del_augroup_by_id, group)
 			local before = {}
 			for _, au in ipairs(vim.api.nvim_get_autocmds({ event = ev.event })) do
