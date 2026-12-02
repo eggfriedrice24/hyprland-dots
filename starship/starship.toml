@@ -103,7 +103,7 @@ hostname = "#a8a396"
 format = "[$user ]($style)"
 style_user = "username"
 style_root = "bold red"
-show_always = false          # only over SSH or as root
+show_always = false # only over SSH or as root
 
 [hostname]
 ssh_only = true
@@ -132,39 +132,39 @@ style = "git_branch"
 truncation_length = 24
 truncation_symbol = "…"
 
-[git_commit]                 # detached HEAD / tag
+[git_commit] # detached HEAD / tag
 format = "[$hash$tag]($style) "
 style = "git_commit"
 tag_symbol = " "
 tag_disabled = false
 only_detached = true
 
-[git_state]                  # rebase, merge, cherry-pick, bisect in progress
+[git_state] # rebase, merge, cherry-pick, bisect in progress
 format = "[ $state( $progress_current/$progress_total)]($style) "
 style = "bold git_state"
 
 [git_status]
 format = "($conflicted$stashed$deleted$renamed$modified$staged$untracked$ahead_behind )"
 conflicted = "[ $count ](bold git_status_conflicted)"
-stashed    = "[ $count ](git_status_stashed)"
-deleted    = "[ $count ](git_status_deleted)"
-renamed    = "[ $count ](git_status_dirty)"
-modified   = "[ $count ](git_status_dirty)"
-staged     = "[ $count ](git_status_staged)"
-untracked  = "[ $count ](git_status_untracked)"
-ahead      = "[ $count ](git_status_ahead)"
-behind     = "[ $count ](git_status_behind)"
-diverged   = "[ $ahead_count ](git_status_ahead)[ $behind_count ](git_status_behind)"
+stashed = "[ $count ](git_status_stashed)"
+deleted = "[ $count ](git_status_deleted)"
+renamed = "[ $count ](git_status_dirty)"
+modified = "[ $count ](git_status_dirty)"
+staged = "[ $count ](git_status_staged)"
+untracked = "[ $count ](git_status_untracked)"
+ahead = "[ $count ](git_status_ahead)"
+behind = "[ $count ](git_status_behind)"
+diverged = "[ $ahead_count ](git_status_ahead)[ $behind_count ](git_status_behind)"
 up_to_date = ""
 
-[custom.git_clean]           # green check when the tree has nothing to commit
+[custom.git_clean] # green check when the tree has nothing to commit
 when = 'test -z "$(git status --porcelain 2>/dev/null)"'
 require_repo = true
 shell = ["sh"]
 format = "[]($style) "
 style = "git_status_clean"
 
-[git_metrics]                # lines added / removed since HEAD
+[git_metrics] # lines added / removed since HEAD
 format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
 added_style = "git_metrics_added"
 deleted_style = "git_metrics_deleted"
