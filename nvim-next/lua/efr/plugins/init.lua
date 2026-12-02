@@ -12,6 +12,7 @@ for _, group in ipairs({
 	"git",
 	"oil",
 	"cmdline",
+	"colors",
 }) do
 	vim.list_extend(specs, require("efr.plugins." .. group))
 end
