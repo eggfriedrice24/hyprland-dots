@@ -34,11 +34,15 @@ local capabilities = {
 	textDocument = {
 		completion = {
 			completionItem = {
-				resolveSupport = { properties = { "documentation", "detail", "additionalTextEdits", "command", "data" } },
+				resolveSupport = {
+					properties = { "documentation", "detail", "additionalTextEdits", "command", "data" },
+				},
 				insertTextModeSupport = { valueSet = { 1 } },
 			},
 			insertTextMode = 1,
-			completionList = { itemDefaults = { "commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data" } },
+			completionList = {
+				itemDefaults = { "commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data" },
+			},
 		},
 	},
 	workspace = { fileOperations = { didRename = true, willRename = true } },
@@ -100,7 +104,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	group = group,
 	callback = function(ev)
 		local function map(mode, lhs, rhs, desc, extra)
-			vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { buffer = ev.buf, silent = true, desc = desc }, extra or {}))
+			vim.keymap.set(
+				mode,
+				lhs,
+				rhs,
+				vim.tbl_extend("force", { buffer = ev.buf, silent = true, desc = desc }, extra or {})
+			)
 		end
 		map("n", "gd", picker("lsp_definitions"), "Goto definition")
 		map("n", "gD", vim.lsp.buf.declaration, "Goto declaration")
@@ -126,7 +135,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 pack.cmd({ "Mason", "MasonInstall", "MasonUninstall", "MasonLog" }, "mason.nvim")
-pack.cmd({ "MasonToolsInstall", "MasonToolsInstallSync", "MasonToolsUpdate", "MasonToolsClean" }, "mason-tool-installer.nvim")
+pack.cmd(
+	{ "MasonToolsInstall", "MasonToolsInstallSync", "MasonToolsUpdate", "MasonToolsClean" },
+	"mason-tool-installer.nvim"
+)
 
 return {
 	{ src = pack.gh("neovim/nvim-lspconfig"), lazy = true },

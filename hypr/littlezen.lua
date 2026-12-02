@@ -8,8 +8,7 @@ local M = {}
 local W, H = 1100, 800
 
 local function is_little(w)
-	return w.class == "zen"
-		and (w.initial_title == "Little Zen" or (w.title or ""):find("Little Zen$") ~= nil)
+	return w.class == "zen" and (w.initial_title == "Little Zen" or (w.title or ""):find("Little Zen$") ~= nil)
 end
 
 local function find(little)
@@ -86,9 +85,7 @@ function M.open()
 	local function send()
 		local main = find(false)
 		if main ~= nil then
-			hl.dispatch(
-				hl.dsp.send_shortcut({ mods = "ALT", key = "L", window = "address:" .. main.address })
-			)
+			hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "L", window = "address:" .. main.address }))
 		end
 		return main
 	end

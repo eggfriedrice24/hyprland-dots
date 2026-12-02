@@ -100,7 +100,11 @@ local M = {
 					-- project away from its prettier config
 					oxfmt = {
 						require_cwd = true,
-						cwd = require("conform.util").root_file({ ".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts" }),
+						cwd = require("conform.util").root_file({
+							".oxfmtrc.json",
+							".oxfmtrc.jsonc",
+							"oxfmt.config.ts",
+						}),
 					},
 					prettierd = {
 						require_cwd = true,

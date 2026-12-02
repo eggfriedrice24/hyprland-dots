@@ -71,7 +71,9 @@ function M.resolve(bufnr)
 		if not warned[root] then
 			warned[root] = true
 			vim.schedule(function()
-				vim.notify(("TypeScript %d is not installed in %s yet: no TS server until it is"):format(declared, root))
+				vim.notify(
+					("TypeScript %d is not installed in %s yet: no TS server until it is"):format(declared, root)
+				)
 			end)
 		end
 		return
