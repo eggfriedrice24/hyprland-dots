@@ -11,8 +11,8 @@ cursor-style-blink = true
 # no size popup while hyprland retiles
 resize-overlay = never
 
-# the pixels left over after whole rows and columns spread around all edges, instead of a strip
-# under the last row (most visible under a full-height app such as nvim)
+# the pixels left over after whole rows and columns: the sides share them, the top gets as little
+# as possible, the rest goes under the last row (`equal` would give the top half of it)
 window-padding-balance = true
 
 # tabs: full-width (flex-like), flat bar, eggfriedrice colors via custom css
