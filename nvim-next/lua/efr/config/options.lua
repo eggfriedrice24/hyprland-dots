@@ -1,0 +1,61 @@
+local opt = vim.opt
+
+-- leader first: every mapping made after this line sees it
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+-- built-in plugins and providers nothing here uses; netrw stays until oil takes over,
+-- matchit stays for % on html tags
+for _, name in ipairs({
+	"loaded_gzip",
+	"loaded_tarPlugin",
+	"loaded_zipPlugin",
+	"loaded_tutor_mode_plugin",
+	"loaded_remote_plugins",
+	"loaded_spellfile_plugin",
+}) do
+	vim.g[name] = 1
+end
+for _, provider in ipairs({ "python3", "node", "perl", "ruby" }) do
+	vim.g["loaded_" .. provider .. "_provider"] = 0
+end
+
+-- editing
+opt.clipboard = "unnamedplus"
+opt.expandtab = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+opt.undofile = true
+opt.swapfile = false
+opt.updatetime = 100
+opt.iskeyword:append("-")
+opt.whichwrap:append("<,>,[,],h,l")
+opt.formatoptions:append("r")
+opt.mouse = ""
+
+-- search
+opt.ignorecase = true
+opt.smartcase = true
+
+-- view
+opt.number = true
+opt.relativenumber = true
+opt.cursorline = true
+opt.signcolumn = "yes"
+opt.wrap = false
+opt.scrolloff = 10
+opt.sidescrolloff = 8
+opt.termguicolors = true
+opt.title = true
+opt.showmode = false
+opt.laststatus = 3
+opt.cmdheight = 0
+opt.winborder = "rounded"
+opt.pumheight = 10
+opt.shortmess:append("c")
+opt.fillchars:append({ stl = " ", diff = "╱", eob = " " })
+
+-- windows
+opt.splitbelow = true
+opt.splitright = true
+opt.splitkeep = "cursor"
