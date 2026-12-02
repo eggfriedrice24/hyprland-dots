@@ -10,6 +10,7 @@ local M = {}
 ---@field lhs string
 ---@field desc string
 ---@field file string config file under lua/efr/, without .lua (config/keymaps, plugins/git)
+---@field scoped? boolean a key of one plugin window (ff in sf): the cheatsheet lists it, never runs it
 
 ---@type efr.Key[]
 M.list = {}
@@ -19,14 +20,16 @@ local seen = {}
 ---@param lhs string
 ---@param desc string
 ---@param file string
-function M.note(modes, lhs, desc, file)
+---@param only_there? boolean see efr.Key.scoped
+function M.note(modes, lhs, desc, file, only_there)
 	modes = type(modes) == "table" and modes or { modes }
-	local id = table.concat(modes, " ") .. "\0" .. lhs
+	-- the description too: a key can mean one thing in a float and another everywhere else (ff in sf)
+	local id = table.concat(modes, " ") .. "\0" .. lhs .. "\0" .. desc
 	if seen[id] then
 		return
 	end
 	seen[id] = true
-	M.list[#M.list + 1] = { modes = modes, lhs = lhs, desc = desc, file = file }
+	M.list[#M.list + 1] = { modes = modes, lhs = lhs, desc = desc, file = file, scoped = only_there }
 end
 
 function M.track()

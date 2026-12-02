@@ -41,6 +41,20 @@ end
 pack.key("n", "sf", "oil.nvim", float(here), { desc = "Files beside this one" })
 pack.key("n", "ex", "oil.nvim", float(root), { desc = "Files at the project root" })
 
+-- ff and ft inside the float: the picker's search, under the directory the float shows
+local function search_here(source)
+	return function()
+		local dir = require("oil").get_current_dir()
+		require("oil").close()
+		if dir and pack.ensure("snacks.nvim") then
+			Snacks.picker[source]({ cwd = dir, hidden = true })
+		end
+	end
+end
+-- oil maps them itself, so the cheatsheet hears of them here
+require("efr.util.keys").note("n", "ff", "In sf: find files under its directory", "plugins/oil", true)
+require("efr.util.keys").note("n", "ft", "In sf: grep under its directory", "plugins/oil", true)
+
 -- Servers that fix imports after a rename (vtsls answers didRenameFiles with an edit, where oil's
 -- own autosave only covers willRenameFiles) leave the edited files unsaved. For a few seconds
 -- after a move, save what such an edit changes, unless that buffer had unsaved edits already.
@@ -109,6 +123,8 @@ return {
 						mode = "n",
 						desc = "New file or directory (end with / for a directory), then :w",
 					},
+					["ff"] = { search_here("files"), mode = "n", desc = "Find files under this directory" },
+					["ft"] = { search_here("grep"), mode = "n", desc = "Grep under this directory" },
 				},
 				float = {
 					max_width = 0.5,
