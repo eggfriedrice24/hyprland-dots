@@ -1,5 +1,9 @@
--- The global statusline: mode | branch and changes | diagnostics | file ... pending keys, macro,
--- review base, servers, filetype, position. Colours are the Efr* groups from efr/config/look.lua.
+-- The global statusline: one bg_dark strip, the mode as its one filled chip.
+--   N   main +3 ~1 -2  src/api/user.ts ●        ● 1 ▲ 2  ts_ls · eslint  typescript  7:46 58%
+-- Left: mode, branch and changes, the path (directory dim, name bold), unsaved. Right: pending
+-- keys, a macro being recorded, the review base, diagnostics, servers, filetype, then line:col on
+-- a raised block. Groups with nothing to say fold away; a narrow screen drops the servers, the
+-- filetype and the directory first. Colours are the Efr* groups from efr/config/look.lua.
 local M = {}
 
 local modes = {
@@ -13,8 +17,11 @@ local modes = {
 	["\19"] = { "S", "EfrSlVisual" },
 	R = { "R", "EfrSlReplace" },
 	c = { "C", "EfrSlCommand" },
-	t = { "T", "EfrSlCommand" },
+	t = { "T", "EfrSlTerminal" },
 }
+
+-- below this many columns the right side keeps only what changes while you work
+local narrow = 100
 
 -- server names per buffer, kept by LspAttach/LspDetach so drawing never loads vim.lsp
 local servers = {}
@@ -24,7 +31,11 @@ function M.track_lsp(buf)
 	for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
 		names[#names + 1] = client.name
 	end
-	servers[buf] = #names > 0 and table.concat(names, " ") or nil
+	servers[buf] = #names > 0 and table.concat(names, " · ") or nil
+end
+
+local function esc(s)
+	return (s:gsub("%%", "%%%%"))
 end
 
 local function git()
@@ -32,28 +43,51 @@ local function git()
 	if not head or head == "" then
 		return ""
 	end
-	local s = { "%#EfrSlB# \u{e725} " .. head .. " " }
+	-- nerd-font icons as escapes: private-use characters get lost in copy and paste
+	local s = { "%#EfrSlBranchIcon# \u{e725} %#EfrSl#" .. esc(head) }
 	local d = vim.b.gitsigns_status_dict
 	if d then
 		if (d.added or 0) > 0 then
-			s[#s + 1] = "%#EfrSlAdd#+" .. d.added .. " "
+			s[#s + 1] = "%#EfrSlAdd# +" .. d.added
 		end
 		if (d.changed or 0) > 0 then
-			s[#s + 1] = "%#EfrSlChange#~" .. d.changed .. " "
+			s[#s + 1] = "%#EfrSlChange# ~" .. d.changed
 		end
 		if (d.removed or 0) > 0 then
-			s[#s + 1] = "%#EfrSlDelete#-" .. d.removed .. " "
+			s[#s + 1] = "%#EfrSlDelete# -" .. d.removed
 		end
 	end
 	return table.concat(s)
 end
 
--- nerd-font icons as escapes: private-use characters get lost in copy and paste
+local function file(wide)
+	local buf = vim.api.nvim_get_current_buf()
+	local name
+	if vim.bo[buf].buftype == "terminal" then
+		name = vim.b[buf].term_title or "terminal"
+	else
+		name = vim.api.nvim_buf_get_name(buf):gsub("^oil://", "")
+		name = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":~:.")
+	end
+	local dir, tail = name:match("^(.*/)([^/]+/?)$")
+	if not tail then
+		dir, tail = "", name
+	end
+	local s = "  " .. (wide and "%#EfrSlDir#" .. esc(dir) or "") .. "%#EfrSlFile#" .. esc(tail)
+	if vim.bo[buf].modified then
+		s = s .. "%#EfrSlModified# ●"
+	elseif vim.bo[buf].readonly or not vim.bo[buf].modifiable then
+		s = s .. "%#EfrSlDim# \u{f033e}"
+	end
+	return s
+end
+
+-- the same glyphs as the gutter signs (efr/config/diagnostics.lua)
 local severity = {
-	{ "EfrSlError", "\u{f057} " },
-	{ "EfrSlWarn", "\u{f071} " },
-	{ "EfrSlInfo", "\u{f05a} " },
-	{ "EfrSlHint", "\u{f0335} " },
+	{ "EfrSlError", "●" },
+	{ "EfrSlWarn", "▲" },
+	{ "EfrSlInfo", "■" },
+	{ "EfrSlHint", "◆" },
 }
 
 local function diagnostics()
@@ -61,58 +95,58 @@ local function diagnostics()
 	local s = {}
 	for level, item in ipairs(severity) do
 		if (counts[level] or 0) > 0 then
-			s[#s + 1] = ("%%#%s#%s%d"):format(item[1], item[2], counts[level])
+			s[#s + 1] = ("%%#%s#%s %d"):format(item[1], item[2], counts[level])
 		end
 	end
-	return #s > 0 and " " .. table.concat(s, " ") or ""
+	return table.concat(s, "%#EfrSl# ")
 end
 
-local function file()
-	local name = vim.api.nvim_buf_get_name(0):gsub("^oil://", "")
-	name = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":~:.")
-	local mark = vim.bo.modified and "%#EfrSlModified# ●"
-		or (vim.bo.readonly or not vim.bo.modifiable) and " 󰌾"
-		or ""
-	return "%#EfrSl# " .. name:gsub("%%", "%%%%") .. mark
-end
-
-local function right(mode_hl)
-	local s = { "%#EfrSlAccent#%S " }
+local function right(wide)
+	local groups = {}
 	local reg = vim.fn.reg_recording()
 	if reg ~= "" then
-		s[#s + 1] = "recording @" .. reg .. "  "
+		groups[#groups + 1] = "%#EfrSlRec#● rec @" .. reg
 	end
 	if vim.g.efr_git_base then
-		s[#s + 1] = "vs " .. vim.g.efr_git_base .. "  "
+		groups[#groups + 1] = "%#EfrSlBase#vs " .. esc(vim.g.efr_git_base)
 	end
-	local lsp = servers[vim.api.nvim_get_current_buf()]
-	if lsp then
-		s[#s + 1] = "%#EfrSlLsp#󰒋 " .. lsp .. "  "
+	groups[#groups + 1] = diagnostics()
+	if wide then
+		local lsp = servers[vim.api.nvim_get_current_buf()]
+		if lsp then
+			groups[#groups + 1] = "%#EfrSlDim#" .. lsp
+		end
+		local enc, ff = vim.bo.fileencoding, vim.bo.fileformat
+		if enc ~= "" and enc ~= "utf-8" then
+			groups[#groups + 1] = "%#EfrSlDim#" .. enc
+		end
+		if ff ~= "unix" then
+			groups[#groups + 1] = "%#EfrSlDim#" .. ff
+		end
+		if vim.bo.filetype ~= "" then
+			groups[#groups + 1] = "%#EfrSlDim#" .. vim.bo.filetype
+		end
 	end
-	s[#s + 1] = "%#EfrSl#"
-	if vim.bo.fileencoding ~= "" and vim.bo.fileencoding ~= "utf-8" then
-		s[#s + 1] = vim.bo.fileencoding .. "  "
+	local s = {}
+	for _, g in ipairs(groups) do
+		if g ~= "" then
+			s[#s + 1] = g
+		end
 	end
-	if vim.bo.fileformat ~= "unix" then
-		s[#s + 1] = vim.bo.fileformat .. "  "
-	end
-	if vim.bo.filetype ~= "" then
-		s[#s + 1] = vim.bo.filetype .. "  "
-	end
-	s[#s + 1] = "%#EfrSlB# %P %#" .. mode_hl .. "# %l:%c "
-	return table.concat(s)
+	-- pending keys (d2, "a) first: %S is empty when there are none
+	local joined = table.concat(s, "%#EfrSl#  ")
+	return "%#EfrSlDim#%S%#EfrSl# " .. joined .. (joined ~= "" and "  " or "") .. "%#EfrSlPos# %l:%c %#EfrSlPct#%P "
 end
 
 function M.render()
 	local mode = modes[vim.api.nvim_get_mode().mode:sub(1, 1)] or modes.n
+	local wide = vim.o.columns >= narrow
 	return table.concat({
-		("%%#%s# %s "):format(mode[2], mode[1]),
+		("%%#%s# %s %%#EfrSl#"):format(mode[2], mode[1]),
 		git(),
-		"%#EfrSl#",
-		diagnostics(),
-		file(),
-		"%=",
-		right(mode[2]),
+		file(wide),
+		"%#EfrSl#%=",
+		right(wide),
 	})
 end
 

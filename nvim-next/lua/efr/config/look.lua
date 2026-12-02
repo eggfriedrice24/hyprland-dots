@@ -1,17 +1,18 @@
 -- Statusline, winbar and tabline (efr/util/), their colours from the eggfriedrice palette's roles,
 -- and :ThemeReload for the local theme build.
 
--- Efr* groups for the bars, from palette roles (never literals). The theme is transparent, so the
--- bars take the palette's own backgrounds, as the old lualine theme did.
+-- Efr* groups for the bars, from palette roles (never literals). One bg_dark strip with one
+-- filled chip, the mode, as the tmux session and the waybar workspace have it; line:col closes the
+-- right end on a raised bg_light block. The winbar has no background: the code under it stays glass.
 local function highlights()
 	local ok, theme = pcall(require, "eggfriedrice")
 	if not ok then
 		-- no theme checkout: the built-in groups
 		for group, link in pairs({
 			EfrSl = "StatusLine",
-			EfrSlB = "StatusLine",
-			EfrWinbar = "WinBar",
-			EfrWinbarNC = "WinBarNC",
+			EfrSlPos = "StatusLine",
+			EfrWinName = "WinBar",
+			EfrWinNC = "WinBarNC",
 			EfrTab = "TabLine",
 			EfrTabSel = "TabLineSel",
 			EfrTabFill = "TabLineFill",
@@ -21,33 +22,50 @@ local function highlights()
 		return
 	end
 	local c = require("eggfriedrice.colors").get(theme.config)
-	local function block(color)
-		return { fg = c.bg, bg = color, bold = true }
+	local strip, raised = c.bg_dark, c.bg_light
+	local function chip(color)
+		return { fg = c.bg_dark, bg = color, bold = true }
 	end
+	local tab = { bg = raised }
 	local groups = {
-		EfrSlNormal = block(c.yellow),
-		EfrSlInsert = block(c.green),
-		EfrSlVisual = block(c.purple),
-		EfrSlReplace = block(c.red),
-		EfrSlCommand = block(c.cyan),
-		EfrSlB = { fg = c.fg, bg = c.bg_light },
-		EfrSlAdd = { fg = c.git_add, bg = c.bg_light },
-		EfrSlChange = { fg = c.git_change, bg = c.bg_light },
-		EfrSlDelete = { fg = c.git_delete, bg = c.bg_light },
-		EfrSl = { fg = c.fg_dark, bg = c.bg_dark },
-		EfrSlModified = { fg = c.git_change, bg = c.bg_dark },
-		EfrSlError = { fg = c.error, bg = c.bg_dark },
-		EfrSlWarn = { fg = c.warning, bg = c.bg_dark },
-		EfrSlInfo = { fg = c.info, bg = c.bg_dark },
-		EfrSlHint = { fg = c.hint, bg = c.bg_dark },
-		EfrSlAccent = { fg = c.yellow, bg = c.bg_dark },
-		EfrSlLsp = { fg = c.cyan, bg = c.bg_dark },
-		-- the active window's name in the yolk, as incline had it
-		EfrWinbar = block(c.yellow),
-		EfrWinbarNC = { fg = c.fg_gutter_ui, bg = c.bg_dark },
-		EfrTab = { fg = c.fg_gutter_ui, bg = c.bg_dark },
-		EfrTabSel = block(c.yellow),
-		EfrTabFill = { bg = c.bg_dark },
+		EfrSlNormal = chip(c.yellow),
+		EfrSlInsert = chip(c.green),
+		EfrSlVisual = chip(c.purple),
+		EfrSlReplace = chip(c.red),
+		EfrSlCommand = chip(c.orange),
+		EfrSlTerminal = chip(c.cyan),
+		EfrSl = { fg = c.fg_dark, bg = strip },
+		EfrSlBranchIcon = { fg = c.purple, bg = strip },
+		EfrSlAdd = { fg = c.git_add, bg = strip },
+		EfrSlChange = { fg = c.git_change, bg = strip },
+		EfrSlDelete = { fg = c.git_delete, bg = strip },
+		EfrSlDir = { fg = c.comment, bg = strip },
+		EfrSlFile = { fg = c.fg, bg = strip, bold = true },
+		EfrSlModified = { fg = c.yellow, bg = strip },
+		EfrSlError = { fg = c.error, bg = strip },
+		EfrSlWarn = { fg = c.warning, bg = strip },
+		EfrSlInfo = { fg = c.info, bg = strip },
+		EfrSlHint = { fg = c.hint, bg = strip },
+		EfrSlDim = { fg = c.comment, bg = strip },
+		EfrSlRec = { fg = c.red, bg = strip, bold = true },
+		EfrSlBase = { fg = c.git_change, bg = strip },
+		EfrSlPos = { fg = c.fg, bg = raised, bold = true },
+		EfrSlPct = { fg = c.comment, bg = raised },
+		-- tabs: the current one raised, its number in the yolk (a terminal underline would run
+		-- through the letters, not under them)
+		EfrTabFill = { bg = strip },
+		EfrTab = { fg = c.comment, bg = strip },
+		EfrTabNum = { fg = c.fg_gutter_ui, bg = strip },
+		EfrTabModified = { fg = c.yellow, bg = strip },
+		EfrTabSel = vim.tbl_extend("force", tab, { fg = c.fg, bold = true }),
+		EfrTabNumSel = vim.tbl_extend("force", tab, { fg = c.yellow, bold = true }),
+		EfrTabModifiedSel = vim.tbl_extend("force", tab, { fg = c.yellow }),
+		-- splits: a yolk ▎ before the active label, like lazygit's focused border
+		EfrWinMark = { fg = c.yellow },
+		EfrWinDir = { fg = c.comment },
+		EfrWinName = { fg = c.fg, bold = true },
+		EfrWinModified = { fg = c.yellow },
+		EfrWinNC = { fg = c.comment },
 	}
 	for group, spec in pairs(groups) do
 		vim.api.nvim_set_hl(0, group, spec)
