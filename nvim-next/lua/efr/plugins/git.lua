@@ -109,8 +109,23 @@ return {
 		src = pack.gh("lewis6991/gitsigns.nvim"),
 		lazy = true,
 		setup = function()
+			-- one-cell bars; staged hunks keep the shape and fade (the theme's GitSignsStaged*)
+			local signs = {
+				add = { text = "▎" },
+				change = { text = "▎" },
+				delete = { text = "▁" },
+				topdelete = { text = "▔" },
+				changedelete = { text = "▎" },
+				untracked = { text = "┆" },
+			}
 			require("gitsigns").setup({
+				signs = signs,
+				signs_staged = signs,
 				attach_to_untracked = true,
+				-- blame at the end of the cursor line once it rests, in the comment cursive
+				current_line_blame = true,
+				current_line_blame_opts = { delay = 600, virt_text_pos = "eol" },
+				current_line_blame_formatter = "<author>, <author_time:%R> · <summary>",
 				preview_config = { border = "rounded" },
 			})
 		end,
@@ -125,6 +140,15 @@ return {
 		end,
 		setup = function()
 			require("codediff").setup({
+				-- changed lines only whisper, the changed words carry the colour: the theme's
+				-- gitsigns preview and word groups hold those tints, and codediff reads them by
+				-- name again on every :colorscheme
+				highlights = {
+					line_insert = "GitSignsAddPreview",
+					line_delete = "GitSignsDeletePreview",
+					char_insert = "GitSignsAddInline",
+					char_delete = "GitSignsDeleteInline",
+				},
 				explorer = {
 					view_mode = "list",
 					auto_open_on_cursor = true,
