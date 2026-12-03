@@ -120,6 +120,16 @@ return {
 					["h"] = { "actions.parent", mode = "n" },
 					["l"] = { "actions.select", mode = "n" },
 					["q"] = { "actions.close", mode = "n" },
+					-- only the float: in a full window (`nvim .`) a reflex Esc would swap the buffer away
+					["<Esc>"] = {
+						function()
+							if vim.w.is_oil_win then
+								require("oil").close()
+							end
+						end,
+						mode = "n",
+						desc = "Close the float",
+					},
 					["N"] = {
 						function()
 							vim.api.nvim_feedkeys("o", "n", false)
