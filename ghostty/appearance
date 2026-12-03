@@ -20,4 +20,8 @@ gtk-wide-tabs = true
 gtk-toolbar-style = flat
 window-theme = ghostty
 # window-titlebar-background and -foreground are provided by the theme (bg_dark, fg)
+# each stylesheet on its own line, never through @import (see gtk.css); GTK shares the palette's
+# colour names and the typography variables between them
+gtk-custom-css = eggfriedrice.css
+gtk-custom-css = typography.css
 gtk-custom-css = gtk.css

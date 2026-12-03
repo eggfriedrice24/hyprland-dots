@@ -277,8 +277,9 @@ All components use unified colors and typography:
   after `make extras`; stage 4 warns on drift)
 - Shell: `zsh/theme.zsh` sources `extras/zsh`, `zsh/env.zsh` sources `extras/fzf`, fast-syntax-highlighting uses
   `extras/fsh` via `fast-theme`
-- waybar imports `extras/gtk` (colours, `font.css`); ghostty's tab bar imports `extras/gtk` (colours, `typography.css`);
-  rofi imports `extras/rofi` (colours, launcher roles, `@font-ui-sm` and friends); dunst, bat, eza, btop, opencode and
+- waybar imports `extras/gtk` (colours, `font.css`); ghostty loads `extras/gtk` (colours, `typography.css`) as
+  `gtk-custom-css` entries beside its `gtk.css` (Ghostty 1.4 loads them from memory, so `@import` cannot work); rofi
+  imports `extras/rofi` (colours, launcher roles, `@font-ui-sm` and friends); dunst, bat, eza, btop, opencode and
   frameit link or include their extras
 - GTK apps: `gtk-3.0/` and `gtk-4.0/` import `extras/adw` (named colors that recolor adw-gtk3 and libadwaita) plus
   `extras/gtk`; `gtk-3.0/thunar.css` styles Thunar; the UI font is the gsettings `font-name` stage 6 sets;

@@ -1,7 +1,8 @@
-@import url("eggfriedrice.css");
-/* the typography tokens as custom properties (var(--font-ui), ...); terminal text keeps
-   the mono font set in ghostty/font, only the GTK chrome here takes the ui font */
-@import url("typography.css");
+/* The palette (@bg_dark, ...) and the typography tokens (var(--font-ui), ...) come from
+   eggfriedrice.css and typography.css, which ghostty/appearance loads beside this file: Ghostty
+   1.4 loads custom CSS from memory, where an @import has no folder to resolve against and GTK
+   drops it without a word. Terminal text keeps the mono font set in ghostty/font; only the GTK
+   chrome here takes the ui font */
 
 /* GTK 4.24+ binds ext-background-effect on every toplevel and sends an
    empty blur region unless a widget has backdrop-filter blur >= 20px;
