@@ -89,7 +89,10 @@ theme, then `lua/efr/plugins/`:
   command, event or filetype (`pack.key`, `pack.cmd`, `pack.on`, `pack.ft`); `build` runs after an update
 - `lua/efr/plugins/` - one file per group (picker, treesitter, lsp, completion, format, lint, git, oil, harpoon,
   cmdline, colors), keys beside their plugin; `init.lua` lists the groups
-- `lua/efr/util/` - statusline, winbar, tabline, buffers, copy, git; `lua/efr/tools.lua` the Mason list;
+- `lua/efr/util/` - statusline, winbar, tabline, buffers, copy, git, dashboard (a bare `nvim`: snacks loads on
+  UIEnter and shows the eggfriedrice.code egg, `assets/egg.svg`, as a real image through the kitty graphics protocol,
+  where TERM is ghostty, kitty or wezterm; a full screen clear deletes terminal images, so the egg is sent again after
+  the terminal answers a query and a `:redraw`); `lua/efr/tools.lua` the Mason list;
   `lua/efr/theme.lua` puts the local eggfriedrice checkout on the runtimepath
 - `after/lsp/<server>.lua` - one file per server's settings
 - `<leader>?` opens the cheatsheet: every key the config maps with a `desc`, by the file that maps it

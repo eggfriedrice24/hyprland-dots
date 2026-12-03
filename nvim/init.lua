@@ -1,3 +1,6 @@
+-- the dashboard's "ready in" counts from here (efr/util/dashboard.lua)
+vim.g.efr_start = vim.uv.hrtime()
+
 -- byte-compiled module cache: the cheapest startup win there is
 vim.loader.enable()
 

@@ -31,6 +31,13 @@ vim.ui.select = function(...)
 	return Snacks.picker.select(...)
 end
 
+-- a bare `nvim` opens the dashboard (efr/util/dashboard.lua): snacks loads once the UI is there
+-- and opens it at once; any other start leaves snacks to its first key, and the dashboard then
+-- sees the arguments and stays shut
+pack.on({ "UIEnter" }, "snacks.nvim", function()
+	return vim.fn.argc(-1) == 0
+end)
+
 return {
 	{
 		src = pack.gh("nvim-mini/mini.icons"),
@@ -47,6 +54,7 @@ return {
 		deps = { "mini.icons" },
 		setup = function()
 			require("snacks").setup({
+				dashboard = require("efr.util.dashboard").opts(),
 				picker = {
 					enabled = true,
 					prompt = "❯ ",
