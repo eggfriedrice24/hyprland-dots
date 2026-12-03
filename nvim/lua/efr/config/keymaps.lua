@@ -13,6 +13,19 @@ require("efr.pack").key("n", "<leader>?", "snacks.nvim", function()
 	require("efr.util.cheatsheet").open()
 end, opts("All keys"))
 
+-- Esc clears the search highlight and closes the floats that pop up at the cursor, also from
+-- inside one: hover and the diagnostic float (marked by vim.lsp.util.open_floating_preview) and
+-- gitsigns' hunk preview. A cursor float reports itself as relative "win", hence the marks.
+-- Pickers and oil keep their own Esc
+map("n", "<Esc>", function()
+	vim.cmd.nohlsearch()
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
+		if vim.w[win].lsp_floating_bufnr or vim.w[win].gitsigns_preview then
+			pcall(vim.api.nvim_win_close, win, true)
+		end
+	end
+end, opts("Clear the search highlight, close hover floats"))
+
 -- windows
 map("n", "<m-h>", "<C-w>h", opts("Window left"))
 map("n", "<m-j>", "<C-w>j", opts("Window below"))
