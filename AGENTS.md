@@ -140,8 +140,8 @@ start, and headless through `MasonToolsInstallSync`. Every name must exist in th
 
 **LSPs:** astro-language-server, basedpyright, css-lsp, emmet-language-server, eslint-lsp, gopls, html-lsp, json-lsp,
 lua-language-server, oxlint, ruff, rust-analyzer, tailwindcss-language-server, vtsls, yaml-language-server, zls
-**Formatters:** gofumpt, goimports, oxfmt, prettierd, shfmt, stylua **Linters:** golangci-lint, golangci-lint-langserver,
-markdownlint, selene, shellcheck
+**Formatters:** gofumpt, goimports, oxfmt, prettierd, shfmt, stylua **Linters:** golangci-lint,
+golangci-lint-langserver, markdownlint, selene, shellcheck
 
 Mason's `bin/` goes on PATH at start, so mason.nvim itself loads only for `:Mason` or an install. Not from Mason:
 rustfmt comes with rustup, zig fmt with zig (pacman; zls stays on Mason, which follows zig's releases while Arch's zls
