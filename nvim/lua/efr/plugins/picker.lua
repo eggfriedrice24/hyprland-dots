@@ -98,6 +98,9 @@ return {
 						},
 					},
 					layout = "card",
+					-- one Esc closes it from the search line too (snacks' default leaves insert
+					-- mode first); <c-j>/<c-k> move through the results without leaving it
+					win = { input = { keys = { ["<Esc>"] = { "close", mode = { "n", "i" } } } } },
 					sources = {
 						files = { hidden = true },
 						grep = { hidden = true, layout = "wide" },
