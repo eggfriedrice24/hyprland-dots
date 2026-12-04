@@ -94,7 +94,7 @@ hl.config({
 			size = 6,
 			passes = 3,
 			new_optimizations = true,
-			xray = true,
+			xray = false, -- floating windows blur the windows behind them, not just the wallpaper
 			ignore_opacity = true,
 		},
 	},
