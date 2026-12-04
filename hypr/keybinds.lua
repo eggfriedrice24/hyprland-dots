@@ -12,6 +12,42 @@ local files = "thunar"
 local browser = "zen-browser"
 local browserP = "helium-browser"
 
+-- launch cmd and float the next window of class at size in the middle. For apps that hand a launch to a
+-- running instance (thunar --daemon), whose window exec_cmd's rules cannot match by pid: a rule kept
+-- off, switched on for the launch and off again once the window opens, or after 3 s if none does
+local function float_next(class, cmd, size)
+	local rule = hl.window_rule({
+		name = "float-next-" .. cmd,
+		enabled = false,
+		match = { class = class },
+		float = true,
+		size = size,
+		center = true,
+	})
+	local sub, timer
+	local function done()
+		rule:set_enabled(false)
+		if sub ~= nil then
+			sub:remove()
+			sub = nil
+		end
+		if timer ~= nil then
+			timer:set_enabled(false)
+		end
+	end
+	return function()
+		done()
+		rule:set_enabled(true)
+		sub = hl.on("window.open", function(w)
+			if w ~= nil and (w.class or ""):match(class) then
+				done()
+			end
+		end)
+		timer = hl.timer(done, { timeout = 3000, type = "oneshot" })
+		hl.exec_cmd(cmd)
+	end
+end
+
 -- Volume and brightness: locked so they also work on the lock screen. Volume steps repeat while
 -- held; brightness does not yet, because held presses would race on the DDC path
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(volume .. " i"), { locked = true, repeating = true })
@@ -54,6 +90,7 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd(browser))
 hl.bind("SUPER + SHIFT + T", require("littlezen").open)
 hl.bind("SUPER + B", hl.dsp.exec_cmd(browserP))
 hl.bind("SUPER + E", hl.dsp.exec_cmd(files))
+hl.bind("SUPER + SHIFT + E", float_next("^([Tt]hunar)$", files, "1100 700"))
 hl.bind("SUPER + D", hl.dsp.exec_cmd("killall rofi || rofi -show drun -theme ~/.config/rofi/config.rasi"))
 -- copy mode: the default insert mode needs wtype, which is not installed, so Enter only copies
 hl.bind(
