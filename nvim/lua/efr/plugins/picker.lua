@@ -24,6 +24,36 @@ pack.key("n", "<leader>t", "snacks.nvim", function()
 	Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
 end, { desc = "Toggle the terminal" })
 
+-- Claude Code in a float, one per project (the git root above the buffer, an oil directory's
+-- too, else the cwd): hiding it leaves it running, and the same key brings the same session back.
+-- A count keeps more than one per project (2<M-c>). Works from inside the float, where the buffer
+-- remembers its project, as the terminal's own path says nothing about it. Esc goes to Claude
+-- (snacks' double Esc to normal mode would take Claude's rewind); <C-;> leaves terminal mode.
+pack.key({ "n", "t" }, "<M-c>", "snacks.nvim", function()
+	local session = vim.b.efr_claude
+	if not session then
+		local dir = vim.bo.filetype == "oil" and require("oil").get_current_dir() or nil
+		session = { root = vim.fs.root(dir or 0, ".git") or dir or vim.fn.getcwd(), count = vim.v.count1 }
+	end
+	local term = Snacks.terminal.toggle("claude", {
+		cwd = session.root,
+		count = session.count,
+		win = {
+			position = "float",
+			width = 0.9,
+			height = 0.9,
+			backdrop = false,
+			border = "rounded",
+			title = " claude " .. vim.fn.fnamemodify(session.root, ":~") .. " ",
+			title_pos = "center",
+			keys = { term_normal = false },
+		},
+	})
+	if term and term.buf then
+		vim.b[term.buf].efr_claude = session
+	end
+end, { desc = "Toggle Claude Code for this project" })
+
 -- vim.ui.select (code actions, :Pick-style prompts) through the picker, without loading it early
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.ui.select = function(...)
