@@ -3,10 +3,12 @@
 #
 #   ~/p/eggfriedrice.nvim   master 2 1   22.9.0 ········  3s
 #
-# One line: where you are, what git is doing, what toolchain is active, then
-# the prompt character; on the right (right_format), what the last command
-# cost (duration, exit code, background jobs). Cyan ❯ = last command OK,
-# red ❯ = it failed. Every segment hides when it has nothing to say.
+# Two lines: the first says where you are, what git is doing and what toolchain
+# is active; the second holds only the prompt character, so a long command or
+# an efr request gets the full width. On the right of the second line
+# (right_format), what the last command cost (duration, exit code, background
+# jobs). Cyan ❯ = last command OK, red ❯ = it failed. Every segment hides when
+# it has nothing to say.
 
 "$schema" = "https://starship.rs/config-schema.json"
 
@@ -37,6 +39,7 @@ $java\
 $kotlin\
 $swift\
 $docker_context\
+$line_break\
 $character"""
 
 right_format = """\
