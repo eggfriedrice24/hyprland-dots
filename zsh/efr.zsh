@@ -10,6 +10,12 @@
 _efr_plugin="$HOME/p/eggfriedrice.code/shell/zsh/efr.plugin.zsh"
 if [[ -r $_efr_plugin ]] && (($+commands[efr])); then
   source "$_efr_plugin"
+  # EFR_START_STICKY (Neovim's <leader>ef terminal sets it) starts this shell in sticky
+  # mode; unset at once, so the shells it starts begin as usual
+  if [[ -n ${EFR_START_STICKY-} ]]; then
+    unset EFR_START_STICKY
+    _efr_sticky=1
+  fi
 fi
 unset _efr_plugin
 
