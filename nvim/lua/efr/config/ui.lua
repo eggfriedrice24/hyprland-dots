@@ -7,6 +7,13 @@ if not ok then
 	return
 end
 
+-- how long a message stays: 'messagesopt' takes it since 0.13, whose ui2 refuses the old key;
+-- 0.12 knows no timeout item there and still reads msg.msg.timeout
+local timeout = 4000
+local in_mopt = pcall(function()
+	vim.opt.messagesopt:append("timeout:" .. timeout)
+end)
+
 ui2.enable({
 	msg = {
 		target = "msg",
@@ -25,7 +32,7 @@ ui2.enable({
 			verbose = "pager",
 			progress = "pager",
 		},
-		msg = { height = 0.3, timeout = 4000 },
+		msg = { height = 0.3, timeout = not in_mopt and timeout or nil },
 		pager = { height = 0.5 },
 	},
 })
