@@ -105,6 +105,8 @@ element-text {
     vertical-align: 0.5;
     text-color: inherit;
     cursor: inherit;
+    // the matched letters in bold only (rofi's default adds an underline)
+    highlight: bold;
 }
 
 element normal.normal,
